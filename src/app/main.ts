@@ -1,0 +1,227 @@
+import { World, EMPTY_INPUT } from '../core/world.ts';
+import type { InputFrame, SpawnSurface } from '../core/world.ts';
+import { SPECIES } from '../core/bug.ts';
+import { exportParams, importParams } from '../core/params.ts';
+import { MATERIALS } from '../core/terrain.ts';
+import { CHALLENGES, ChallengeRun } from '../core/challenges.ts';
+import { FixedStep, G } from '../core/physics.ts';
+import { InputCollector } from '../input/collector.ts';
+import { Renderer } from '../render/renderer.ts';
+
+const canvas = document.getElementById('c') as HTMLCanvasElement;
+const hud = document.getElementById('hud')!;
+const scaleInput = document.getElementById('scale') as HTMLInputElement;
+const scaleLabel = document.getElementById('scaleLabel')!;
+const spawnSel = document.getElementById('spawn') as HTMLSelectElement;
+const presets = document.getElementById('presets')!;
+const speciesSel = document.getElementById('species') as HTMLSelectElement;
+const floorSel = document.getElementById('floor') as HTMLSelectElement;
+const challengeSel = document.getElementById('challenge') as HTMLSelectElement;
+const chPanel = document.getElementById('challenge-panel') as HTMLDivElement;
+for (const c of CHALLENGES) { const o = document.createElement('option'); o.value = c.id; o.textContent = c.title; challengeSel.appendChild(o); }
+
+const renderer = new Renderer(canvas);
+const input = new InputCollector(canvas);
+const loop = new FixedStep(1 / 480, 16);
+
+// optional deep-link: #spawn=ceiling&scale=10
+const hp = new URLSearchParams(location.hash.slice(1));
+let scale = Math.max(0.3, Math.min(300, Number(hp.get('scale')) || 1));
+let spawn: SpawnSurface = (['floor', 'left', 'ceiling', 'right'].includes(hp.get('spawn') ?? '') ? hp.get('spawn') : 'floor') as SpawnSurface;
+let speciesKey = (hp.get('species') ?? 'ant') in SPECIES ? (hp.get('species') ?? 'ant') : 'ant';
+let floorKey = (hp.get('floor') ?? 'paper') in MATERIALS ? (hp.get('floor') ?? 'paper') : 'paper';
+let run: ChallengeRun | null = null;                       // active challenge (null = free play)
+let challengeId = hp.get('challenge') ?? '';
+const newWorld = () => {
+  const def = CHALLENGES.find(c => c.id === challengeId);
+  if (def) { run = ChallengeRun.make(def, scale); return run.world; }
+  run = null;
+  const w = new World(SPECIES[speciesKey], scale, spawn);
+  w.segs[0].mat = MATERIALS[floorKey as keyof typeof MATERIALS];
+  return w;
+};
+const startChallenge = (id: string) => {
+  challengeId = id;
+  const def = CHALLENGES.find(c => c.id === id);
+  if (def) { scale = def.scale; scaleInput.value = String(Math.log10(scale)); }
+  if (def) { speciesSel.value = def.species; floorSel.value = def.floor ?? 'paper'; spawnSel.value = def.spawn; }   // show what the challenge uses
+  else { speciesSel.value = speciesKey; floorSel.value = floorKey; spawnSel.value = spawn; }                      // back to the free-play choices
+  for (const el of [speciesSel, floorSel, spawnSel]) el.disabled = !!def;
+};
+{ const d0 = CHALLENGES.find(c => c.id === challengeId); if (d0) scale = d0.scale; }   // a deep-linked challenge starts at its own size
+let world = newWorld();
+let overlay = { forces: true, pads: true };
+let timeScale = 1;
+let simClock = 0, lastNow = -1;
+
+const fmtLen = (m: number) => (m >= 1 ? `${m.toFixed(2)} m` : m >= 0.01 ? `${(m * 100).toFixed(1)} cm` : `${(m * 1000).toFixed(1)} mm`);
+const fmtMass = (kg: number) => (kg >= 1 ? `${kg.toFixed(1)} kg` : kg >= 1e-3 ? `${(kg * 1e3).toFixed(1)} g` : `${(kg * 1e6).toFixed(0)} mg`);
+const sci = (n: number) => (n === 0 ? '0' : n.toExponential(1));
+
+// ---- params.json export / import (M6) ----
+const paramsMsg = document.getElementById('params-msg')!;
+const importFile = document.getElementById('import-file') as HTMLInputElement;
+document.getElementById('export-params')!.addEventListener('click', e => {
+  const def = CHALLENGES.find(c => c.id === challengeId);
+  const key = def ? def.species : speciesKey, sc = scale;
+  const f = exportParams(SPECIES[key], sc);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(f, null, 2) + '\n'], { type: 'application/json' }));
+  a.download = `${key}${sc === 1 ? '' : `-x${sc.toPrecision(3)}`}.params.json`; a.click(); URL.revokeObjectURL(a.href);
+  paramsMsg.textContent = `exported ${a.download}`; (e.currentTarget as HTMLButtonElement).blur();
+});
+document.getElementById('import-params')!.addEventListener('click', e => { importFile.click(); (e.currentTarget as HTMLButtonElement).blur(); });
+importFile.addEventListener('change', async () => {
+  const file = importFile.files?.[0]; importFile.value = '';
+  if (!file) return;
+  try {
+    const sp = importParams(JSON.parse(await file.text()));
+    const key = `file:${file.name.replace(/\.json$/i, '')}`;
+    SPECIES[key] = sp;
+    if (!Array.from(speciesSel.options).some(o => o.value === key)) { const o = document.createElement('option'); o.value = key; o.textContent = `${sp.name} (${file.name})`; speciesSel.appendChild(o); }
+    challengeSel.value = ''; startChallenge('');
+    speciesKey = key; speciesSel.value = key; setScale(1);
+    paramsMsg.textContent = `loaded ${file.name}: ${sp.name}, ${fmtLen(sp.L)}, ${fmtMass(sp.mass)}`;
+  } catch (err) { paramsMsg.textContent = `import failed: ${(err as Error).message}`; }
+});
+
+function reset() {
+  world = newWorld();
+  renderer.snapCamera(world);
+  loop.acc = 0;
+}
+function setScale(s: number) {
+  scale = Math.max(0.3, Math.min(300, s));
+  scaleInput.value = String(Math.log10(scale));
+  reset();
+}
+
+challengeSel.addEventListener('change', () => { startChallenge(challengeSel.value); reset(); challengeSel.blur(); });
+scaleInput.addEventListener('input', () => { scale = 10 ** Number(scaleInput.value); reset(); });
+speciesSel.addEventListener('change', () => { speciesKey = speciesSel.value; reset(); speciesSel.blur(); });
+floorSel.addEventListener('change', () => { floorKey = floorSel.value; reset(); floorSel.blur(); });
+spawnSel.addEventListener('change', () => { spawn = spawnSel.value as SpawnSurface; reset(); spawnSel.blur(); });
+(document.getElementById('reset') as HTMLButtonElement).addEventListener('click', () => { reset(); });
+for (const s of [1, 3, 10, 30, 100]) {
+  const btn = document.createElement('button');
+  btn.textContent = `×${s}`;
+  btn.addEventListener('click', () => { setScale(s); btn.blur(); });
+  presets.appendChild(btn);
+}
+
+function flightRows(F: typeof world.flight, b: typeof world.bug) {
+  const row = (k: string, v: string) => `<div class="row"><span class="k">${k}</span><span>${v}</span></div>`;
+  const perKg = (P: number) => `${(P / b.mass).toFixed(0)} W/kg`;
+  let h = `<div style="margin-top:6px;color:#7dd3fc"><b>Flight</b> (V = wings ${F.on ? 'ON' : 'off'})</div>`;
+  h += row('hover needs', `${F.hoverF.toFixed(0)} Hz · ${perKg(F.hoverP)}`);
+  h += row('muscles supply (max)', perKg(F.Pmax));
+  if (F.on) h += row('wing beat now', `${F.f.toFixed(0)} Hz · ${perKg(F.P)}`);
+  h += row('fuel', `${(100 * F.fuel / F.fuelMax).toFixed(0)}% · ${F.hoverP > 0 ? (F.fuel / F.hoverP).toFixed(0) : '–'} s of hover`);
+  if (!F.hoverOK) h += `<div style="color:#fca5a5">cannot hover: needs ${(F.hoverP / F.Pmax).toFixed(2)}× the available power</div>`;
+  else if (F.on && F.limited === 'power') h += `<div style="color:#fbbf24">POWER-LIMITED</div>`;
+  if (!F.on && F.limited === 'fuel') h += `<div style="color:#fbbf24">fuel exhausted</div>`;
+  return h;
+}
+
+function senseRows(world: typeof import('../core/world.ts').World.prototype) {
+  const S = world.sense, T = S.tether, b = world.bug;
+  const row = (k: string, v: string) => `<div class="row"><span class="k">${k}</span><span>${v}</span></div>`;
+  let h = `<div style="margin-top:6px;color:#fbbf24"><b>Senses</b></div>`;
+  const recent = S.last && world.t - S.last.t < 0.5 ? S.last : null;
+  h += row('antenna', recent ? `<b>${recent.mat}</b>${recent.dist > 0 ? ` · ${(recent.dist / b.L).toFixed(1)} L ahead` : ' · underfoot'}` : '–');
+  if (T.active) {
+    h += row('silk tension', `${(T.T * 1e3).toFixed(3)} mN · ${(100 * T.T / T.Tmax).toFixed(0)}% of ${(T.Tmax * 1e3).toFixed(2)} mN`);
+    h += row('silk length', `${(T.len / b.L).toFixed(0)} L (rest ${(T.l0 / b.L).toFixed(0)} L)`);
+  } else if (S.snaps.length) h += `<div style="color:#fca5a5">silk snapped at ${S.snaps[S.snaps.length - 1].weights.toFixed(1)} body weights</div>`;
+  return h;
+}
+
+function updateHud() {
+  const b = world.bug, t = world.tele;
+  scaleLabel.textContent = `×${scale.toFixed(scale < 10 ? 2 : 0)} · ${fmtLen(b.L)}`;
+  const row = (k: string, v: string) => `<div class="row"><span class="k">${k}</span><span>${v}</span></div>`;
+  const F = world.flight;
+  const margin = F.on ? '<span style="color:#7dd3fc">flying</span>' : t.attached === 0 ? '<span style="color:#f87171">FREE FALL</span>' : t.margin > 99 ? '&gt;99×' : `${t.margin.toFixed(1)}×`;
+  hud.innerHTML =
+    `<h1>${b.sp.name} · ${fmtMass(b.mass)} · weight ${sci(t.weight)} N</h1>` +
+    row('pads attached', `${t.attached} / ${b.pads.length}${b.adhesionOn ? '' : ' (adhesion OFF)'}`) +
+    row('grip margin (cap/load)', margin) +
+    row('speed', `${(t.speed / b.L).toFixed(1)} L/s · ${(t.speed * 100).toFixed(1)} cm/s`) +
+    row('Reynolds (body)', t.Re < 100 ? t.Re.toFixed(1) : t.Re.toExponential(1)) +
+    row('sim time', `${world.t.toFixed(1)} s${timeScale < 1 ? ' (slow-mo)' : ''}`) +
+    (b.sp.wing ? flightRows(F, b) : '') +
+    senseRows(world) +
+    (world.jump.charging ? row('spring charge', `${(world.jump.f * 100).toFixed(0)}%`) : '') +
+    (world.jump.last ? `<div style="margin-top:6px;color:#93c5fd">last jump: v0 ${world.jump.last.v0.toFixed(2)} m/s at ${world.jump.last.angleDeg.toFixed(0)}° · ${world.jump.last.peakG.toFixed(0)} g peak${world.jump.last.slipped ? ' · <span style="color:#f87171">slipped</span>' : ''}<br>` +
+      `height ${world.jump.last.landed ? fmtLen(world.jump.last.apex) : '…'} vs ${fmtLen(world.jump.last.apexVacuum)} in vacuum` +
+      (world.jump.last.landed && world.jump.last.apexVacuum > 0 ? ` (${(100 * world.jump.last.apex / world.jump.last.apexVacuum).toFixed(0)}% — drag)` : '') + '</div>' : '') +
+    (world.events.length ? `<div id="why">${world.explain()}</div>` : '');
+}
+
+let panelKey = '';
+function updateChallengePanel() {
+  if (!run) { chPanel.hidden = true; panelKey = ''; return; }
+  chPanel.hidden = false;
+  const r = run, d = r.def;
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const secs = r.status === 'running' ? Math.ceil(r.timeLeft) : -1;
+  const key = `${d.id}|${r.status}|${secs}|${Math.round(r.progress * 100)}`;
+  if (key === panelKey) return;
+  panelKey = key;
+  let html = `<h2>${esc(d.title)}</h2><div>${esc(d.brief)}</div>` +
+    `<div class="bar"><i style="width:${Math.round(r.progress * 100)}%"></i></div>`;
+  if (r.status === 'running') html += `<div style="color:#9ca3af">${secs} s left</div>`;
+  else {
+    html += `<div class="res ${r.status}"><div class="head">${r.status === 'won' ? 'Success' : 'Failed'} · ${esc(r.summary)}</div>` +
+      r.lines.map(l => `<p>${esc(l)}</p>`).join('') + `<button id="retry">Retry (R)</button>`;
+    const i = CHALLENGES.indexOf(d);
+    if (r.status === 'won' && i < CHALLENGES.length - 1) html += ` <button id="next">Next challenge</button>`;
+    html += '</div>';
+  }
+  chPanel.innerHTML = html;
+  document.getElementById('retry')?.addEventListener('click', () => reset());
+  document.getElementById('next')?.addEventListener('click', () => { const n = CHALLENGES[CHALLENGES.indexOf(d) + 1]; challengeSel.value = n.id; startChallenge(n.id); reset(); });
+}
+
+function frame(now: number) {
+  if (lastNow < 0) lastNow = now;
+  simClock += (now - lastNow) * timeScale; lastNow = now;
+
+  const raw: InputFrame = input.snapshot((sx, sy) => renderer.toWorldFromBug(sx, sy, world.bug));
+  renderer.lastMouse = { x: 0, y: 0 };
+  // app-level keys (never reach the core)
+  const coreEdges: InputFrame['edges'] = [];
+  for (const e of raw.edges) {
+    if (e.type === 'down') {
+      if (e.code === 'KeyR') { reset(); continue; }
+      if (e.code === 'KeyF') { overlay = { forces: !overlay.forces, pads: !overlay.forces }; continue; }
+      if (e.code === 'KeyT') { timeScale = timeScale === 1 ? 0.15 : 1; continue; }
+    }
+    coreEdges.push(e);
+  }
+
+  let first = true;
+  const res = loop.advance(simClock, dt => {
+    world.step(dt, { held: raw.held, edges: first ? coreEdges : EMPTY_INPUT.edges, mouse: raw.mouse });
+    run?.update(dt);
+    first = false;
+  });
+
+  // mouse position in screen space for the pull line
+  renderer.lastMouse = { x: input.screen.x, y: input.screen.y };
+
+  renderer.draw(world, res.alpha, { ...overlay, goal: run?.def.goal });
+  updateHud();
+  updateChallengePanel();
+  requestAnimationFrame(frame);
+}
+
+renderer.snapCamera(world);
+scaleInput.value = String(Math.log10(scale));
+spawnSel.value = spawn; speciesSel.value = speciesKey; floorSel.value = floorKey;
+if (CHALLENGES.some(c => c.id === challengeId)) { challengeSel.value = challengeId; startChallenge(challengeId); } else challengeId = '';
+requestAnimationFrame(frame);
+
+// handy for debugging in the console
+(window as unknown as { __world: () => World; G: number }).__world = () => world;
+(window as unknown as { G: number }).G = G;

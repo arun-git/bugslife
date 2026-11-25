@@ -1,0 +1,125 @@
+{
+  "schema": "bugslife.params/1",
+  "species": {
+    "name": "Ant",
+    "scale_vs_base": 1,
+    "L_m": 0.005,
+    "mass_kg": 0.00001,
+    "room_width_bodies": 100
+  },
+  "traits": {
+    "climb": {
+      "pad": {
+        "Gc_J_m2": 2,
+        "b_m": 0.000125,
+        "tau_Pa": 50000,
+        "area_m2": 9e-8
+      },
+      "pads": 4,
+      "gait_groups": 2,
+      "materials": {
+        "glass": {
+          "mu": 0.35,
+          "adhesion": 1
+        },
+        "paper": {
+          "mu": 0.7,
+          "adhesion": 0.8
+        },
+        "dusty": {
+          "mu": 0.3,
+          "adhesion": 0.004
+        },
+        "sugar": {
+          "mu": 0.5,
+          "adhesion": 0.9
+        }
+      }
+    },
+    "jump": {
+      "springE_J_per_kg": 0.3,
+      "stroke_bodies": 0.3,
+      "eta": 0.6,
+      "charge_time_s": 0.8
+    },
+    "flight": null,
+    "sense": {
+      "silk": {
+        "diameter_over_L": 0.0004,
+        "sigma_Pa": 1000000000,
+        "E_Pa": 10000000000,
+        "damping_ratio": 0.3,
+        "range_bodies": 130,
+        "reel_bodies_per_s": 5,
+        "winch_limit": 0.7
+      },
+      "antenna": {
+        "reach_bodies": 1.5,
+        "rays": 5
+      }
+    }
+  },
+  "sources": {
+    "species.L_m": "placeholder",
+    "species.mass_kg": "placeholder",
+    "traits.climb.pad.Gc_J_m2": "placeholder",
+    "traits.climb.pad.b_m": "placeholder",
+    "traits.climb.pad.tau_Pa": "placeholder",
+    "traits.climb.pad.area_m2": "placeholder",
+    "traits.jump.springE_J_per_kg": "placeholder",
+    "traits.jump.stroke_bodies": "placeholder",
+    "traits.jump.eta": "placeholder",
+    "traits.sense.silk.sigma_Pa": "placeholder",
+    "traits.sense.silk.E_Pa": "placeholder",
+    "traits.sense.silk.diameter_over_L": "placeholder"
+  },
+  "predictions": {
+    "weight_N": 0.00009810000000000001,
+    "climb": {
+      "pull_off_N_per_pad": {
+        "glass": {
+          "shear_0deg": 0.0045,
+          "peel_30deg": 0.0018660254037844396,
+          "peel_90deg": 0.00025000000000000006
+        },
+        "paper": {
+          "shear_0deg": 0.0036,
+          "peel_30deg": 0.0014928203230275517,
+          "peel_90deg": 0.00020000000000000004
+        },
+        "dusty": {
+          "shear_0deg": 0.000018,
+          "peel_30deg": 0.000007464101615137758,
+          "peel_90deg": 0.0000010000000000000002
+        },
+        "sugar": {
+          "shear_0deg": 0.00405,
+          "peel_30deg": 0.0016794228634059956,
+          "peel_90deg": 0.00022500000000000005
+        }
+      },
+      "ceiling_safety_factor_paper": 8.15494393476045,
+      "wall_safety_factor_paper": 146.78899082568805
+    },
+    "jump": {
+      "takeoff_speed_m_s": 0.6,
+      "peak_g": 12.23241590214067,
+      "spring_energy_J": 0.000003,
+      "vacuum_apex_m": 0.018348623853211007,
+      "cone_deg": {
+        "glass": 90,
+        "paper": 90,
+        "dusty": 19.99382368290918,
+        "sugar": 90
+      }
+    },
+    "flight": null,
+    "sense": {
+      "silk_break_N": 0.003141592653589794,
+      "silk_break_over_weight": 32.02438994485009,
+      "silk_stiffness_N_per_m_at_20L": 0.31415926535897937,
+      "antenna_reach_m": 0.0075
+    }
+  },
+  "calibration": []
+}

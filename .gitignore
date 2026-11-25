@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+dist/
+__pycache__/
+# training scratch (checkpoints worth keeping are copied to rl/policies/)
+rl/runs/

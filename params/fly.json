@@ -1,0 +1,176 @@
+{
+  "schema": "bugslife.params/1",
+  "species": {
+    "name": "Fly",
+    "scale_vs_base": 1,
+    "L_m": 0.0025,
+    "mass_kg": 0.00000125,
+    "room_width_bodies": 300
+  },
+  "traits": {
+    "climb": {
+      "pad": {
+        "Gc_J_m2": 2,
+        "b_m": 0.0000625,
+        "tau_Pa": 50000,
+        "area_m2": 2.25e-8
+      },
+      "pads": 4,
+      "gait_groups": 2,
+      "materials": {
+        "glass": {
+          "mu": 0.35,
+          "adhesion": 1
+        },
+        "paper": {
+          "mu": 0.7,
+          "adhesion": 0.8
+        },
+        "dusty": {
+          "mu": 0.3,
+          "adhesion": 0.004
+        },
+        "sugar": {
+          "mu": 0.5,
+          "adhesion": 0.9
+        }
+      }
+    },
+    "jump": {
+      "springE_J_per_kg": 0.3,
+      "stroke_bodies": 0.3,
+      "eta": 0.6,
+      "charge_time_s": 0.8
+    },
+    "flight": {
+      "wing": {
+        "S_m2": 0.000004,
+        "r2_m": 0.0014,
+        "Phi_rad": 2.4,
+        "CL": 1.5,
+        "CD": 1.5
+      },
+      "pSpec_W_per_kg": 45,
+      "fuel_J_per_kg": 720
+    },
+    "sense": {
+      "silk": {
+        "diameter_over_L": 0.0004,
+        "sigma_Pa": 1000000000,
+        "E_Pa": 10000000000,
+        "damping_ratio": 0.3,
+        "range_bodies": 130,
+        "reel_bodies_per_s": 5,
+        "winch_limit": 0.7
+      },
+      "antenna": {
+        "reach_bodies": 1.5,
+        "rays": 5
+      }
+    }
+  },
+  "sources": {
+    "species.L_m": "placeholder",
+    "species.mass_kg": "placeholder",
+    "traits.climb.pad.Gc_J_m2": "placeholder",
+    "traits.climb.pad.b_m": "placeholder",
+    "traits.climb.pad.tau_Pa": "placeholder",
+    "traits.climb.pad.area_m2": "placeholder",
+    "traits.jump.springE_J_per_kg": "placeholder",
+    "traits.jump.stroke_bodies": "placeholder",
+    "traits.jump.eta": "placeholder",
+    "traits.sense.silk.sigma_Pa": "placeholder",
+    "traits.sense.silk.E_Pa": "placeholder",
+    "traits.sense.silk.diameter_over_L": "placeholder",
+    "traits.flight.wing.S_m2": "placeholder",
+    "traits.flight.wing.r2_m": "placeholder",
+    "traits.flight.wing.Phi_rad": "placeholder",
+    "traits.flight.wing.CL": "placeholder",
+    "traits.flight.wing.CD": "placeholder",
+    "traits.flight.pSpec_W_per_kg": "placeholder",
+    "traits.flight.fuel_J_per_kg": "placeholder"
+  },
+  "predictions": {
+    "weight_N": 0.000012262500000000002,
+    "climb": {
+      "pull_off_N_per_pad": {
+        "glass": {
+          "shear_0deg": 0.001125,
+          "peel_30deg": 0.0009330127018922198,
+          "peel_90deg": 0.00012500000000000003
+        },
+        "paper": {
+          "shear_0deg": 0.0009,
+          "peel_30deg": 0.0007464101615137759,
+          "peel_90deg": 0.00010000000000000002
+        },
+        "dusty": {
+          "shear_0deg": 0.0000045,
+          "peel_30deg": 0.000003732050807568879,
+          "peel_90deg": 5.000000000000001e-7
+        },
+        "sugar": {
+          "shear_0deg": 0.0010125,
+          "peel_30deg": 0.0008397114317029978,
+          "peel_90deg": 0.00011250000000000002
+        }
+      },
+      "ceiling_safety_factor_paper": 32.6197757390418,
+      "wall_safety_factor_paper": 293.5779816513761
+    },
+    "jump": {
+      "takeoff_speed_m_s": 0.6,
+      "peak_g": 24.46483180428134,
+      "spring_energy_J": 3.75e-7,
+      "vacuum_apex_m": 0.018348623853211007,
+      "cone_deg": {
+        "glass": 90,
+        "paper": 90,
+        "dusty": 19.99382368290918,
+        "sugar": 90
+      }
+    },
+    "flight": {
+      "hover_f_Hz": 274.6432860906511,
+      "hover_P_W": 0.000022631705347014012,
+      "hover_W_per_kg": 18.10536427761121,
+      "muscle_W_per_kg": 45,
+      "can_hover": true,
+      "max_hover_scale_factor": 6.1774678404885135,
+      "fuel_s_of_hover": 39.76721975654144,
+      "thrust_table": [
+        {
+          "f_Hz": 137.32164304532554,
+          "thrust_N": 0.0000030656249999999996,
+          "thrust_over_weight": 0.24999999999999994,
+          "P_W": 0.0000028289631683767507
+        },
+        {
+          "f_Hz": 274.6432860906511,
+          "thrust_N": 0.000012262499999999998,
+          "thrust_over_weight": 0.9999999999999998,
+          "P_W": 0.000022631705347014005
+        },
+        {
+          "f_Hz": 411.9649291359766,
+          "thrust_N": 0.00002759062499999999,
+          "thrust_over_weight": 2.249999999999999,
+          "P_W": 0.00007638200554617223
+        },
+        {
+          "f_Hz": 549.2865721813022,
+          "thrust_N": 0.00004904999999999999,
+          "thrust_over_weight": 3.999999999999999,
+          "P_W": 0.00018105364277611204
+        }
+      ]
+    },
+    "sense": {
+      "silk_break_N": 0.0007853981633974485,
+      "silk_break_over_weight": 64.04877988970019,
+      "silk_stiffness_N_per_m_at_20L": 0.15707963267948968,
+      "antenna_reach_m": 0.00375
+    }
+  },
+  "calibration": []
+}

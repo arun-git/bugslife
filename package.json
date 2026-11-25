@@ -1,0 +1,20 @@
+{
+  "name": "live-a-bugs-life",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --no-warnings tests/headless.ts",
+    "standalone": "node scripts/make-standalone.mjs",
+    "params": "node --experimental-strip-types --no-warnings scripts/gen-params.ts",
+    "bench": "node --experimental-strip-types --no-warnings scripts/bench.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^5.6.0",
+    "vite": "^6.0.0"
+  }
+}

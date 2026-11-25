@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Live a Bug's Life — Phase 1 (M0–M5)</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #0f1218; font: 13px/1.45 ui-sans-serif, system-ui, sans-serif; color: #e5e7eb; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  .panel { position: fixed; background: rgba(15,18,24,0.78); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 10px 12px; }
+  #hud { top: 12px; left: 12px; min-width: 250px; font-variant-numeric: tabular-nums; }
+  #hud h1 { font-size: 13px; margin: 0 0 6px; letter-spacing: .02em; }
+  #hud .row { display: flex; justify-content: space-between; gap: 18px; }
+  #hud .k { color: #9ca3af; }
+  #why { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); color: #fca5a5; max-width: 300px; }
+  #controls { top: 12px; right: 12px; width: 270px; }
+  #controls label { display: block; margin: 8px 0 4px; color: #9ca3af; }
+  #controls input[type=range] { width: 100%; }
+  #controls select, #controls button { background: #1f2430; color: #e5e7eb; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 4px 8px; font: inherit; }
+  #controls .presets { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+  #challenge-panel { bottom: 12px; right: 12px; width: 330px; }
+  #challenge-panel h2 { font-size: 13px; margin: 0 0 4px; }
+  #challenge-panel .bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.12); margin: 8px 0 4px; overflow: hidden; }
+  #challenge-panel .bar > i { display: block; height: 100%; background: #fbbf24; width: 0; }
+  #challenge-panel .res { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.12); }
+  #challenge-panel .res.won .head { color: #86efac; font-weight: 600; }
+  #challenge-panel .res.lost .head { color: #fca5a5; font-weight: 600; }
+  #challenge-panel .res p { margin: 4px 0; color: #cbd5e1; }
+  #challenge-panel button { background: #1f2430; color: #e5e7eb; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 4px 10px; font: inherit; margin-top: 6px; }
+  #help { bottom: 12px; left: 12px; color: #cbd5e1; max-width: 520px; }
+  #help b { color: #fff; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="panel"></div>
+
+<div id="controls" class="panel">
+  <div><b>Scale lab</b> <span style="color:#9ca3af">(square-cube law)</span></div>
+  <label for="scale">Body size <span id="scaleLabel"></span></label>
+  <input id="scale" type="range" min="-0.5" max="2.5" step="0.01" value="0" />
+  <div class="presets" id="presets"></div>
+  <label for="challenge">Mode</label>
+  <select id="challenge"><option value="">Free play</option></select>
+  <label for="species">Bug</label>
+  <select id="species">
+    <option value="ant">Ant (5 mm, 10 mg, weak spring)</option>
+    <option value="flea">Flea (2 mm, 0.6 mg, big spring)</option>
+    <option value="fly">Fly (2.5 mm, 1.3 mg, wings)</option>
+  </select>
+  <label for="floor">Floor surface</label>
+  <select id="floor">
+    <option value="paper">paper (μ 0.7, sticky)</option>
+    <option value="glass">glass (μ 0.35, sticky)</option>
+    <option value="dusty">dusty (μ 0.3, contaminated)</option>
+  </select>
+  <label for="spawn">Start on</label>
+  <select id="spawn">
+    <option value="floor">floor (paper)</option>
+    <option value="left">left wall (glass)</option>
+    <option value="ceiling">ceiling (glass)</option>
+    <option value="right">right wall (dusty)</option>
+  </select>
+  <button id="reset" style="margin-left:6px">Reset (R)</button>
+  <div style="margin-top:8px"><button id="export-params" title="Download this body (at its current size) as params.json for the bench">Export params</button>
+  <button id="import-params" title="Load a params.json, e.g. one calibrated from bench measurements">Import params</button>
+  <input id="import-file" type="file" accept=".json,application/json" hidden />
+  <div id="params-msg" style="margin-top:4px;color:#94a3b8"></div></div>
+</div>
+
+<div id="challenge-panel" class="panel" hidden></div>
+
+<div id="help" class="panel">
+  <b>WASD / arrows</b> walk &amp; climb (direction is screen-relative) · <b>hold mouse</b> pull the bug toward the cursor (a peel test: up to 30 body weights) ·
+  <b>hold Space</b> to wind the spring (aim with the mouse), <b>release</b> to jump · <b>V</b> wings on/off (Fly: then W/S/A/D fly) · <b>right-click</b> shoot silk at the cursor (again = cut) · <b>Q</b>/<b>C</b> reel in/out · <b>E</b> toggle pad adhesion · <b>F</b> force overlay · <b>T</b> slow motion · <b>R</b> reset.<br>
+  Try: Flea + dusty floor + a shallow aim (watch the cone turn red), or pick a challenge in Mode. <b>Export params</b> saves the body you see as <code>params.json</code> for the bench; <b>Import params</b> runs a (calibrated) file.
+</div>
+
+<script type="module" src="/src/app/main.ts"></script>
+</body>
+</html>
