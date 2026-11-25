@@ -1,0 +1,16 @@
+{
+  "id": "jump-low",
+  "family": "hop-height",
+  "title": "A modest jump",
+  "brief": "Flea x1 on a clean floor. Get your centre of mass 10 cm up with one jump.",
+  "lesson": "Spring energy scales with mass so takeoff speed is size independent, but drag grows with area and weight with volume, so bigger bodies keep more of their ballistic height.",
+  "species": "flea",
+  "scale": 1,
+  "spawn": "floor",
+  "along": 0.5,
+  "timeLimit": 60,
+  "goal": {
+    "kind": "height",
+    "y": 0.1
+  }
+}

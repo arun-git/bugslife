@@ -1,0 +1,17 @@
+{
+  "id": "hover-x4",
+  "family": "hover",
+  "title": "Hover a x4 fly",
+  "brief": "Fly x4. Start the wings (V), climb with W and hold 30 cm for 3 s.",
+  "lesson": "Hover power per kg grows as the square root of size while muscle power per kg is fixed, so past some size a flier cannot stay up.",
+  "species": "fly",
+  "scale": 4,
+  "spawn": "floor",
+  "along": 0.1,
+  "timeLimit": 40,
+  "goal": {
+    "kind": "hold",
+    "y": 0.3,
+    "t": 3
+  }
+}

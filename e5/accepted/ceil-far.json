@@ -1,0 +1,16 @@
+{
+  "id": "ceil-far",
+  "family": "ceiling",
+  "title": "Almost the whole ceiling",
+  "brief": "Ant x0.75. Walk to the left wall, climb it and cross the glass ceiling to 90% of the room width within 60 s.",
+  "lesson": "Upside down the whole weight loads the pads in peel, the weakest direction, so a heavier ant has less grip margin (weight ~ L^3, pad area ~ L^2).",
+  "species": "ant",
+  "scale": 0.75,
+  "spawn": "floor",
+  "along": 0.15,
+  "timeLimit": 60,
+  "goal": {
+    "kind": "ceilingFar",
+    "xFrac": 0.9
+  }
+}

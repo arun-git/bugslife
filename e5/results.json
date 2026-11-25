@@ -1,0 +1,236 @@
+[
+  {
+    "id": "ceil-small-ant",
+    "family": "ceiling",
+    "scale": 0.5,
+    "verdict": "KEEP",
+    "why": "",
+    "solverT": 14.5,
+    "wrongSays": "You were on the floor at 99% of the room width when time ran out."
+  },
+  {
+    "id": "ceil-short-hop",
+    "family": "ceiling",
+    "scale": 1,
+    "verdict": "KEEP",
+    "why": "",
+    "solverT": 16.9,
+    "wrongSays": "You were on the floor at 100% of the room width when time ran out."
+  },
+  {
+    "id": "ceil-patient",
+    "family": "ceiling",
+    "scale": 1.25,
+    "verdict": "KEEP",
+    "why": "",
+    "solverT": 21,
+    "wrongSays": "You were on the floor at 100% of the room width when time ran out."
+  },
+  {
+    "id": "ceil-heavy",
+    "family": "ceiling",
+    "scale": 1.5,
+    "verdict": "REJECT",
+    "why": "solver lost (Out of time.; progress 0.50)",
+    "solverT": null,
+    "wrongSays": "You were on the floor at 100% of the room width when time ran out."
+  },
+  {
+    "id": "ceil-far",
+    "family": "ceiling",
+    "scale": 0.75,
+    "verdict": "KEEP",
+    "why": "",
+    "solverT": 18.6,
+    "wrongSays": "You were on the floor at 100% of the room width when time ran out."
+  },
+  {
+    "id": "dust-short",
+    "family": "hop-distance",
+    "scale": 1,
+    "verdict": "KEEP",
+    "why": "",
+    "solverT": 5.1,
+    "wrongSays": "Reached 5 cm of 30 cm with 6 launches."
+  },
+  {
+    "id": "dust-standard",
+    "family": "hop-distance",
+    "scale": 1,
+    "verdict": "KEEP",
+    "why": "",
+    "solverT": 7.1,
+    "wrongSays": "Reached 9 cm of 45 cm with 10 launches."
+  },
+  {
+    "id": "dust-long",
+    "family": "hop-distance",
+    "scale": 1,
+    "verdict": "REJECT",
+    "why": "solver lost (Out of time.; progress 0.90)",
+    "solverT": null,
+    "wrongSays": "Reached 14 cm of 60 cm with 15 launches."
+  },
+  {
+    "id": "dust-sprint",
+    "family": "hop-distance",
+    "scale": 1,
+    "verdict": "KEEP",
+    "why": "",
+    "solverT": 5.3,
+    "wrongSays": "Reached 4 cm of 40 cm with 4 launches."
+  },
+  {
+    "id": "jump-low",
+    "family": "hop-height",
+    "scale": 1,
+    "verdict": "KEEP",
+    "why": "",
+    "solverT": 1.2,
+    "wrongSays": "Best height 3.0 cm of 10.0 cm."
+  },
+  {
+    "id": "jump-orig",
+    "family": "hop-height",
+    "scale": 1,
+    "verdict": "REJECT",
+    "why": "solver lost (Out of time.; progress 0.84)",
+    "solverT": null,
+    "wrongSays": "Best height 3.0 cm of 18.0 cm."
+  },
+  {
+    "id": "jump-x2",
+    "family": "hop-height",
+    "scale": 2,
+    "verdict": "KEEP",
+    "why": "",
+    "solverT": 1.2,
+    "wrongSays": "Best height 3.3 cm of 15.0 cm."
+  },
+  {
+    "id": "jump-x3",
+    "family": "hop-height",
+    "scale": 3,
+    "verdict": "REJECT",
+    "why": "solver lost (Out of time.; progress 0.97)",
+    "solverT": null,
+    "wrongSays": "Best height 3.4 cm of 18.0 cm."
+  },
+  {
+    "id": "jump-x5",
+    "family": "hop-height",
+    "scale": 5,
+    "verdict": "REJECT",
+    "why": "solver lost (Out of time.; progress 0.72)",
+    "solverT": null,
+    "wrongSays": "Best height 3.5 cm of 25.0 cm."
+  },
+  {
+    "id": "hover-x1",
+    "family": "hover",
+    "scale": 1,
+    "verdict": "KEEP",
+    "why": "",
+    "solverT": 3.5,
+    "wrongSays": "Best height 0.1 cm; the goal is 10 cm held for 2 s."
+  },
+  {
+    "id": "hover-x2",
+    "family": "hover",
+    "scale": 2,
+    "verdict": "KEEP",
+    "why": "",
+    "solverT": 4.2,
+    "wrongSays": "Best height 0.1 cm; the goal is 15 cm held for 3 s."
+  },
+  {
+    "id": "hover-x4",
+    "family": "hover",
+    "scale": 4,
+    "verdict": "KEEP",
+    "why": "",
+    "solverT": 4.2,
+    "wrongSays": "Best height 0.3 cm; the goal is 30 cm held for 3 s."
+  },
+  {
+    "id": "hover-x6",
+    "family": "hover",
+    "scale": 6,
+    "verdict": "KEEP",
+    "why": "",
+    "solverT": 4,
+    "wrongSays": "Best height 0.4 cm; the goal is 20 cm held for 2 s."
+  },
+  {
+    "id": "hover-x7",
+    "family": "hover",
+    "scale": 7,
+    "verdict": "REJECT",
+    "why": "solver lost (Out of time.; progress 0.01)",
+    "solverT": null,
+    "wrongSays": "Best height 0.5 cm; the goal is 20 cm held for 2 s."
+  },
+  {
+    "id": "forage-mid",
+    "family": "forager",
+    "scale": 1,
+    "verdict": "KEEP",
+    "why": "",
+    "solverT": 13.2,
+    "wrongSays": "Your antenna felt dust at t=11.2 s and the ant could not get past it: dust cuts pad adhesion to ×0.004. Route around it."
+  },
+  {
+    "id": "forage-high",
+    "family": "forager",
+    "scale": 1,
+    "verdict": "KEEP",
+    "why": "",
+    "solverT": 12.8,
+    "wrongSays": "Your antenna felt dust at t=10.9 s and the ant could not get past it: dust cuts pad adhesion to ×0.004. Route around it."
+  },
+  {
+    "id": "forage-low",
+    "family": "forager",
+    "scale": 1,
+    "verdict": "KEEP",
+    "why": "",
+    "solverT": 8.6,
+    "wrongSays": "Your antenna felt dust at t=14.7 s and the ant could not get past it: dust cuts pad adhesion to ×0.004. Route around it."
+  },
+  {
+    "id": "silk-x1",
+    "family": "silk",
+    "scale": 1,
+    "verdict": "KEEP",
+    "why": "",
+    "solverT": 23.7,
+    "wrongSays": "Highest point 0 cm of 59 cm."
+  },
+  {
+    "id": "silk-x10",
+    "family": "silk",
+    "scale": 10,
+    "verdict": "KEEP",
+    "why": "",
+    "solverT": 23.8,
+    "wrongSays": "Highest point 2 cm of 585 cm."
+  },
+  {
+    "id": "silk-x25",
+    "family": "silk",
+    "scale": 25,
+    "verdict": "REJECT",
+    "why": "solver lost (Out of time.; progress 0.00)",
+    "solverT": null,
+    "wrongSays": "Highest point 4 cm of 1463 cm."
+  },
+  {
+    "id": "silk-x35",
+    "family": "silk",
+    "scale": 35,
+    "verdict": "REJECT",
+    "why": "solver lost (Out of time.; progress 0.00)",
+    "solverT": null,
+    "wrongSays": "Highest point 6 cm of 2048 cm."
+  }
+]

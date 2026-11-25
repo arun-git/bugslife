@@ -1,0 +1,18 @@
+{
+  "id": "dust-sprint",
+  "family": "hop-distance",
+  "title": "Dusty sprint",
+  "brief": "Flea on a dusty floor, legs cannot walk. Hop 40 cm from the start within 8 s.",
+  "lesson": "Dust leaves only friction, so the foot can push at most atan(mu) off vertical; a flat long hop is not available and aim cannot beat the friction cone.",
+  "species": "flea",
+  "scale": 1,
+  "spawn": "floor",
+  "along": 0.1,
+  "floor": "dusty",
+  "noWalk": true,
+  "timeLimit": 8,
+  "goal": {
+    "kind": "distance",
+    "dx": 0.4
+  }
+}

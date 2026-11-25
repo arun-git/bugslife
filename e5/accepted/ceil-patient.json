@@ -1,0 +1,16 @@
+{
+  "id": "ceil-patient",
+  "family": "ceiling",
+  "title": "A bigger ant, more time",
+  "brief": "Ant x1.25. Walk to the left wall, climb it and cross the glass ceiling to 60% of the room width within 60 s.",
+  "lesson": "Upside down the whole weight loads the pads in peel, the weakest direction, so a heavier ant has less grip margin (weight ~ L^3, pad area ~ L^2).",
+  "species": "ant",
+  "scale": 1.25,
+  "spawn": "floor",
+  "along": 0.15,
+  "timeLimit": 60,
+  "goal": {
+    "kind": "ceilingFar",
+    "xFrac": 0.6
+  }
+}

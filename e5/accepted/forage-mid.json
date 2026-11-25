@@ -1,0 +1,37 @@
+{
+  "id": "forage-mid",
+  "family": "forager",
+  "title": "Sugar at half height",
+  "brief": "Ant in the dark; antennae light up what they touch. Find the sugar patch on a wall within 90 s. Grey patches are dust.",
+  "lesson": "Touch is short range (1.5 body lengths): sensing reach versus speed decides whether you stop in time, and dust is a hazard the feet cannot grip.",
+  "species": "ant",
+  "scale": 1,
+  "spawn": "floor",
+  "along": 0.4,
+  "touchOnly": true,
+  "timeLimit": 90,
+  "goal": {
+    "kind": "touch",
+    "mat": "sugar"
+  },
+  "segMats": [
+    {
+      "seg": 1,
+      "mat": "glass"
+    }
+  ],
+  "patches": [
+    {
+      "seg": 1,
+      "u0": 0.5,
+      "u1": 0.58,
+      "mat": "sugar"
+    },
+    {
+      "seg": 3,
+      "u0": 0.3,
+      "u1": 0.45,
+      "mat": "dusty"
+    }
+  ]
+}

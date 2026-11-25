@@ -1,0 +1,514 @@
+[
+ {
+  "id": "ceil-small-ant",
+  "family": "ceiling",
+  "title": "A small ant on the ceiling",
+  "brief": "Ant x0.5. Walk to the left wall, climb it and cross the glass ceiling to 80% of the room width within 40 s.",
+  "lesson": "Upside down the whole weight loads the pads in peel, the weakest direction, so a heavier ant has less grip margin (weight ~ L^3, pad area ~ L^2).",
+  "species": "ant",
+  "scale": 0.5,
+  "spawn": "floor",
+  "along": 0.15,
+  "timeLimit": 40,
+  "goal": {
+   "kind": "ceilingFar",
+   "xFrac": 0.8
+  }
+ },
+ {
+  "id": "ceil-short-hop",
+  "family": "ceiling",
+  "title": "Short ceiling crossing",
+  "brief": "Ant x1. Walk to the left wall, climb it and cross the glass ceiling to 40% of the room width within 30 s.",
+  "lesson": "Upside down the whole weight loads the pads in peel, the weakest direction, so a heavier ant has less grip margin (weight ~ L^3, pad area ~ L^2).",
+  "species": "ant",
+  "scale": 1,
+  "spawn": "floor",
+  "along": 0.15,
+  "timeLimit": 30,
+  "goal": {
+   "kind": "ceilingFar",
+   "xFrac": 0.4
+  }
+ },
+ {
+  "id": "ceil-patient",
+  "family": "ceiling",
+  "title": "A bigger ant, more time",
+  "brief": "Ant x1.25. Walk to the left wall, climb it and cross the glass ceiling to 60% of the room width within 60 s.",
+  "lesson": "Upside down the whole weight loads the pads in peel, the weakest direction, so a heavier ant has less grip margin (weight ~ L^3, pad area ~ L^2).",
+  "species": "ant",
+  "scale": 1.25,
+  "spawn": "floor",
+  "along": 0.15,
+  "timeLimit": 60,
+  "goal": {
+   "kind": "ceilingFar",
+   "xFrac": 0.6
+  }
+ },
+ {
+  "id": "ceil-heavy",
+  "family": "ceiling",
+  "title": "A heavy ant on glass",
+  "brief": "Ant x1.5. Walk to the left wall, climb it and cross the glass ceiling to 60% of the room width within 60 s.",
+  "lesson": "Upside down the whole weight loads the pads in peel, the weakest direction, so a heavier ant has less grip margin (weight ~ L^3, pad area ~ L^2).",
+  "species": "ant",
+  "scale": 1.5,
+  "spawn": "floor",
+  "along": 0.15,
+  "timeLimit": 60,
+  "goal": {
+   "kind": "ceilingFar",
+   "xFrac": 0.6
+  }
+ },
+ {
+  "id": "ceil-far",
+  "family": "ceiling",
+  "title": "Almost the whole ceiling",
+  "brief": "Ant x0.75. Walk to the left wall, climb it and cross the glass ceiling to 90% of the room width within 60 s.",
+  "lesson": "Upside down the whole weight loads the pads in peel, the weakest direction, so a heavier ant has less grip margin (weight ~ L^3, pad area ~ L^2).",
+  "species": "ant",
+  "scale": 0.75,
+  "spawn": "floor",
+  "along": 0.15,
+  "timeLimit": 60,
+  "goal": {
+   "kind": "ceilingFar",
+   "xFrac": 0.9
+  }
+ },
+ {
+  "id": "dust-short",
+  "family": "hop-distance",
+  "title": "Short dusty hop",
+  "brief": "Flea on a dusty floor, legs cannot walk. Hop 30 cm from the start within 12 s.",
+  "lesson": "Dust leaves only friction, so the foot can push at most atan(mu) off vertical; a flat long hop is not available and aim cannot beat the friction cone.",
+  "species": "flea",
+  "scale": 1,
+  "spawn": "floor",
+  "along": 0.1,
+  "floor": "dusty",
+  "noWalk": true,
+  "timeLimit": 12,
+  "goal": {
+   "kind": "distance",
+   "dx": 0.3
+  }
+ },
+ {
+  "id": "dust-standard",
+  "family": "hop-distance",
+  "title": "Dusty hopper, standard",
+  "brief": "Flea on a dusty floor, legs cannot walk. Hop 45 cm from the start within 20 s.",
+  "lesson": "Dust leaves only friction, so the foot can push at most atan(mu) off vertical; a flat long hop is not available and aim cannot beat the friction cone.",
+  "species": "flea",
+  "scale": 1,
+  "spawn": "floor",
+  "along": 0.1,
+  "floor": "dusty",
+  "noWalk": true,
+  "timeLimit": 20,
+  "goal": {
+   "kind": "distance",
+   "dx": 0.45
+  }
+ },
+ {
+  "id": "dust-long",
+  "family": "hop-distance",
+  "title": "Dusty hopper, the whole room",
+  "brief": "Flea on a dusty floor, legs cannot walk. Hop 60 cm from the start within 30 s.",
+  "lesson": "Dust leaves only friction, so the foot can push at most atan(mu) off vertical; a flat long hop is not available and aim cannot beat the friction cone.",
+  "species": "flea",
+  "scale": 1,
+  "spawn": "floor",
+  "along": 0.1,
+  "floor": "dusty",
+  "noWalk": true,
+  "timeLimit": 30,
+  "goal": {
+   "kind": "distance",
+   "dx": 0.6
+  }
+ },
+ {
+  "id": "dust-sprint",
+  "family": "hop-distance",
+  "title": "Dusty sprint",
+  "brief": "Flea on a dusty floor, legs cannot walk. Hop 40 cm from the start within 8 s.",
+  "lesson": "Dust leaves only friction, so the foot can push at most atan(mu) off vertical; a flat long hop is not available and aim cannot beat the friction cone.",
+  "species": "flea",
+  "scale": 1,
+  "spawn": "floor",
+  "along": 0.1,
+  "floor": "dusty",
+  "noWalk": true,
+  "timeLimit": 8,
+  "goal": {
+   "kind": "distance",
+   "dx": 0.4
+  }
+ },
+ {
+  "id": "jump-low",
+  "family": "hop-height",
+  "title": "A modest jump",
+  "brief": "Flea x1 on a clean floor. Get your centre of mass 10 cm up with one jump.",
+  "lesson": "Spring energy scales with mass so takeoff speed is size independent, but drag grows with area and weight with volume, so bigger bodies keep more of their ballistic height.",
+  "species": "flea",
+  "scale": 1,
+  "spawn": "floor",
+  "along": 0.5,
+  "timeLimit": 60,
+  "goal": {
+   "kind": "height",
+   "y": 0.1
+  }
+ },
+ {
+  "id": "jump-orig",
+  "family": "hop-height",
+  "title": "Same legs, one size",
+  "brief": "Flea x1 on a clean floor. Get your centre of mass 18 cm up with one jump.",
+  "lesson": "Spring energy scales with mass so takeoff speed is size independent, but drag grows with area and weight with volume, so bigger bodies keep more of their ballistic height.",
+  "species": "flea",
+  "scale": 1,
+  "spawn": "floor",
+  "along": 0.5,
+  "timeLimit": 60,
+  "goal": {
+   "kind": "height",
+   "y": 0.18
+  }
+ },
+ {
+  "id": "jump-x2",
+  "family": "hop-height",
+  "title": "Twice the flea",
+  "brief": "Flea x2 on a clean floor. Get your centre of mass 15 cm up with one jump.",
+  "lesson": "Spring energy scales with mass so takeoff speed is size independent, but drag grows with area and weight with volume, so bigger bodies keep more of their ballistic height.",
+  "species": "flea",
+  "scale": 2,
+  "spawn": "floor",
+  "along": 0.5,
+  "timeLimit": 60,
+  "goal": {
+   "kind": "height",
+   "y": 0.15
+  }
+ },
+ {
+  "id": "jump-x3",
+  "family": "hop-height",
+  "title": "Three times the flea",
+  "brief": "Flea x3 on a clean floor. Get your centre of mass 18 cm up with one jump.",
+  "lesson": "Spring energy scales with mass so takeoff speed is size independent, but drag grows with area and weight with volume, so bigger bodies keep more of their ballistic height.",
+  "species": "flea",
+  "scale": 3,
+  "spawn": "floor",
+  "along": 0.5,
+  "timeLimit": 60,
+  "goal": {
+   "kind": "height",
+   "y": 0.18
+  }
+ },
+ {
+  "id": "jump-x5",
+  "family": "hop-height",
+  "title": "A giant flea",
+  "brief": "Flea x5 on a clean floor. Get your centre of mass 25 cm up with one jump.",
+  "lesson": "Spring energy scales with mass so takeoff speed is size independent, but drag grows with area and weight with volume, so bigger bodies keep more of their ballistic height.",
+  "species": "flea",
+  "scale": 5,
+  "spawn": "floor",
+  "along": 0.5,
+  "timeLimit": 60,
+  "goal": {
+   "kind": "height",
+   "y": 0.25
+  }
+ },
+ {
+  "id": "hover-x1",
+  "family": "hover",
+  "title": "Hover a x1 fly",
+  "brief": "Fly x1. Start the wings (V), climb with W and hold 10 cm for 2 s.",
+  "lesson": "Hover power per kg grows as the square root of size while muscle power per kg is fixed, so past some size a flier cannot stay up.",
+  "species": "fly",
+  "scale": 1,
+  "spawn": "floor",
+  "along": 0.1,
+  "timeLimit": 20,
+  "goal": {
+   "kind": "hold",
+   "y": 0.1,
+   "t": 2
+  }
+ },
+ {
+  "id": "hover-x2",
+  "family": "hover",
+  "title": "Hover a x2 fly",
+  "brief": "Fly x2. Start the wings (V), climb with W and hold 15 cm for 3 s.",
+  "lesson": "Hover power per kg grows as the square root of size while muscle power per kg is fixed, so past some size a flier cannot stay up.",
+  "species": "fly",
+  "scale": 2,
+  "spawn": "floor",
+  "along": 0.1,
+  "timeLimit": 30,
+  "goal": {
+   "kind": "hold",
+   "y": 0.15,
+   "t": 3
+  }
+ },
+ {
+  "id": "hover-x4",
+  "family": "hover",
+  "title": "Hover a x4 fly",
+  "brief": "Fly x4. Start the wings (V), climb with W and hold 30 cm for 3 s.",
+  "lesson": "Hover power per kg grows as the square root of size while muscle power per kg is fixed, so past some size a flier cannot stay up.",
+  "species": "fly",
+  "scale": 4,
+  "spawn": "floor",
+  "along": 0.1,
+  "timeLimit": 40,
+  "goal": {
+   "kind": "hold",
+   "y": 0.3,
+   "t": 3
+  }
+ },
+ {
+  "id": "hover-x6",
+  "family": "hover",
+  "title": "Hover a x6 fly",
+  "brief": "Fly x6. Start the wings (V), climb with W and hold 20 cm for 2 s.",
+  "lesson": "Hover power per kg grows as the square root of size while muscle power per kg is fixed, so past some size a flier cannot stay up.",
+  "species": "fly",
+  "scale": 6,
+  "spawn": "floor",
+  "along": 0.1,
+  "timeLimit": 30,
+  "goal": {
+   "kind": "hold",
+   "y": 0.2,
+   "t": 2
+  }
+ },
+ {
+  "id": "hover-x7",
+  "family": "hover",
+  "title": "Hover a x7 fly",
+  "brief": "Fly x7. Start the wings (V), climb with W and hold 20 cm for 2 s.",
+  "lesson": "Hover power per kg grows as the square root of size while muscle power per kg is fixed, so past some size a flier cannot stay up.",
+  "species": "fly",
+  "scale": 7,
+  "spawn": "floor",
+  "along": 0.1,
+  "timeLimit": 30,
+  "goal": {
+   "kind": "hold",
+   "y": 0.2,
+   "t": 2
+  }
+ },
+ {
+  "id": "forage-mid",
+  "family": "forager",
+  "title": "Sugar at half height",
+  "brief": "Ant in the dark; antennae light up what they touch. Find the sugar patch on a wall within 90 s. Grey patches are dust.",
+  "lesson": "Touch is short range (1.5 body lengths): sensing reach versus speed decides whether you stop in time, and dust is a hazard the feet cannot grip.",
+  "species": "ant",
+  "scale": 1,
+  "spawn": "floor",
+  "along": 0.4,
+  "touchOnly": true,
+  "timeLimit": 90,
+  "goal": {
+   "kind": "touch",
+   "mat": "sugar"
+  },
+  "segMats": [
+   {
+    "seg": 1,
+    "mat": "glass"
+   }
+  ],
+  "patches": [
+   {
+    "seg": 1,
+    "u0": 0.5,
+    "u1": 0.58,
+    "mat": "sugar"
+   },
+   {
+    "seg": 3,
+    "u0": 0.3,
+    "u1": 0.45,
+    "mat": "dusty"
+   }
+  ]
+ },
+ {
+  "id": "forage-high",
+  "family": "forager",
+  "title": "Sugar high on the wall",
+  "brief": "Ant in the dark; antennae light up what they touch. Find the sugar patch on a wall within 120 s. Grey patches are dust.",
+  "lesson": "Touch is short range (1.5 body lengths): sensing reach versus speed decides whether you stop in time, and dust is a hazard the feet cannot grip.",
+  "species": "ant",
+  "scale": 1,
+  "spawn": "floor",
+  "along": 0.6,
+  "touchOnly": true,
+  "timeLimit": 120,
+  "goal": {
+   "kind": "touch",
+   "mat": "sugar"
+  },
+  "segMats": [
+   {
+    "seg": 1,
+    "mat": "glass"
+   }
+  ],
+  "patches": [
+   {
+    "seg": 1,
+    "u0": 0.7,
+    "u1": 0.78,
+    "mat": "sugar"
+   },
+   {
+    "seg": 3,
+    "u0": 0.55,
+    "u1": 0.7,
+    "mat": "dusty"
+   }
+  ]
+ },
+ {
+  "id": "forage-low",
+  "family": "forager",
+  "title": "Sugar near the floor",
+  "brief": "Ant in the dark; antennae light up what they touch. Find the sugar patch on a wall within 60 s. Grey patches are dust.",
+  "lesson": "Touch is short range (1.5 body lengths): sensing reach versus speed decides whether you stop in time, and dust is a hazard the feet cannot grip.",
+  "species": "ant",
+  "scale": 1,
+  "spawn": "floor",
+  "along": 0.5,
+  "touchOnly": true,
+  "timeLimit": 60,
+  "goal": {
+   "kind": "touch",
+   "mat": "sugar"
+  },
+  "segMats": [
+   {
+    "seg": 1,
+    "mat": "glass"
+   }
+  ],
+  "patches": [
+   {
+    "seg": 1,
+    "u0": 0.2,
+    "u1": 0.3,
+    "mat": "sugar"
+   },
+   {
+    "seg": 3,
+    "u0": 0.1,
+    "u1": 0.25,
+    "mat": "dusty"
+   }
+  ]
+ },
+ {
+  "id": "silk-x1",
+  "family": "silk",
+  "title": "Silk ladder x1",
+  "brief": "Ant x1; both walls are dusty. Shoot silk at the ceiling (right click), reel in with Q and reach the top within 60 s.",
+  "lesson": "Silk strength grows with cross-section (L^2) but body weight with volume (L^3), so the safety factor of the same thread falls as 1/size.",
+  "species": "ant",
+  "scale": 1,
+  "spawn": "floor",
+  "along": 0.5,
+  "timeLimit": 60,
+  "goal": {
+   "kind": "top"
+  },
+  "segMats": [
+   {
+    "seg": 3,
+    "mat": "dusty"
+   }
+  ]
+ },
+ {
+  "id": "silk-x10",
+  "family": "silk",
+  "title": "Silk ladder x10",
+  "brief": "Ant x10; both walls are dusty. Shoot silk at the ceiling (right click), reel in with Q and reach the top within 90 s.",
+  "lesson": "Silk strength grows with cross-section (L^2) but body weight with volume (L^3), so the safety factor of the same thread falls as 1/size.",
+  "species": "ant",
+  "scale": 10,
+  "spawn": "floor",
+  "along": 0.5,
+  "timeLimit": 90,
+  "goal": {
+   "kind": "top"
+  },
+  "segMats": [
+   {
+    "seg": 3,
+    "mat": "dusty"
+   }
+  ]
+ },
+ {
+  "id": "silk-x25",
+  "family": "silk",
+  "title": "Silk ladder x25",
+  "brief": "Ant x25; both walls are dusty. Shoot silk at the ceiling (right click), reel in with Q and reach the top within 90 s.",
+  "lesson": "Silk strength grows with cross-section (L^2) but body weight with volume (L^3), so the safety factor of the same thread falls as 1/size.",
+  "species": "ant",
+  "scale": 25,
+  "spawn": "floor",
+  "along": 0.5,
+  "timeLimit": 90,
+  "goal": {
+   "kind": "top"
+  },
+  "segMats": [
+   {
+    "seg": 3,
+    "mat": "dusty"
+   }
+  ]
+ },
+ {
+  "id": "silk-x35",
+  "family": "silk",
+  "title": "Silk ladder x35",
+  "brief": "Ant x35; both walls are dusty. Shoot silk at the ceiling (right click), reel in with Q and reach the top within 90 s.",
+  "lesson": "Silk strength grows with cross-section (L^2) but body weight with volume (L^3), so the safety factor of the same thread falls as 1/size.",
+  "species": "ant",
+  "scale": 35,
+  "spawn": "floor",
+  "along": 0.5,
+  "timeLimit": 90,
+  "goal": {
+   "kind": "top"
+  },
+  "segMats": [
+   {
+    "seg": 3,
+    "mat": "dusty"
+   }
+  ]
+ }
+]

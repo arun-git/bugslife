@@ -1,0 +1,21 @@
+{
+  "id": "silk-x10",
+  "family": "silk",
+  "title": "Silk ladder x10",
+  "brief": "Ant x10; both walls are dusty. Shoot silk at the ceiling (right click), reel in with Q and reach the top within 90 s.",
+  "lesson": "Silk strength grows with cross-section (L^2) but body weight with volume (L^3), so the safety factor of the same thread falls as 1/size.",
+  "species": "ant",
+  "scale": 10,
+  "spawn": "floor",
+  "along": 0.5,
+  "timeLimit": 90,
+  "goal": {
+    "kind": "top"
+  },
+  "segMats": [
+    {
+      "seg": 3,
+      "mat": "dusty"
+    }
+  ]
+}
