@@ -12,6 +12,12 @@ npm run standalone   # one self-contained dist/live-a-bugs-life.html (double-cli
 ```
 Deep links: `index.html#spawn=ceiling&scale=10&species=flea&floor=dusty` (spawn = floor | left | ceiling | right, species = ant | flea | fly, challenge = ceiling-crossing | dusty-hopper | high-jump | size-limit, floor = paper | glass | dusty).
 
+## Publish
+- **GitHub Pages:** `.github/workflows/pages.yml` builds, tests and deploys on every push to `main`. Turn it on once in Settings > Pages > Source = GitHub Actions (private repos need a paid plan for Pages).
+- **itch.io:** `npm run standalone`, then upload `dist/live-a-bugs-life.html` as an HTML game (rename it `index.html` or zip it). Suggested embed size 1280×800.
+
+The game opens on a title screen with a 5-step tutorial (`src/app/tutorial.ts`); any `#…` deep link skips the title. Esc returns to the menu.
+
 ## Controls
 WASD / arrows walk and climb (screen-relative) · hold mouse = pull the bug toward the cursor (up to 30 body weights; a peel test) ·
 **hold Space** winds the jump spring (aim with the mouse; the friction cone and the vacuum-vs-drag arc are drawn), **release** jumps · E toggle pad adhesion · F force overlay · T slow motion · R reset. Slider / ×N buttons = square-cube scale lab.

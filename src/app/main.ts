@@ -7,6 +7,8 @@ import { CHALLENGES, ChallengeRun } from '../core/challenges.ts';
 import { FixedStep, G } from '../core/physics.ts';
 import { InputCollector } from '../input/collector.ts';
 import { Renderer } from '../render/renderer.ts';
+import { Tutorial } from './tutorial.ts';
+import type { TutorialSetup } from './tutorial.ts';
 
 const canvas = document.getElementById('c') as HTMLCanvasElement;
 const hud = document.getElementById('hud')!;
@@ -192,6 +194,8 @@ function frame(now: number) {
   // app-level keys (never reach the core)
   const coreEdges: InputFrame['edges'] = [];
   for (const e of raw.edges) {
+    if (e.type === 'down' && e.code === 'Escape') { enterMode(mode === 'title' ? 'lab' : 'title'); continue; }
+    if (mode === 'title') continue;                     // the title screen swallows game keys
     if (e.type === 'down') {
       if (e.code === 'KeyR') { reset(); continue; }
       if (e.code === 'KeyF') { overlay = { forces: !overlay.forces, pads: !overlay.forces }; continue; }
@@ -202,7 +206,8 @@ function frame(now: number) {
 
   let first = true;
   const res = loop.advance(simClock, dt => {
-    world.step(dt, { held: raw.held, edges: first ? coreEdges : EMPTY_INPUT.edges, mouse: raw.mouse });
+    const idle = mode === 'title';
+    world.step(dt, { held: idle ? EMPTY_INPUT.held : raw.held, edges: first ? coreEdges : EMPTY_INPUT.edges, mouse: idle ? EMPTY_INPUT.mouse : raw.mouse });
     run?.update(dt);
     first = false;
   });
@@ -213,13 +218,66 @@ function frame(now: number) {
   renderer.draw(world, res.alpha, { ...overlay, goal: run?.def.goal });
   updateHud();
   updateChallengePanel();
+  if (mode === 'tutorial') tutorial.update(world, now);
   requestAnimationFrame(frame);
 }
+
+// ---- title screen, tutorial, menu ----
+const titleEl = document.getElementById('title')!;
+const tutPanel = document.getElementById('tutorial')!;
+const menuBtn = document.getElementById('menu-btn') as HTMLButtonElement;
+const controlsEl = document.getElementById('controls')!, helpEl = document.getElementById('help')!;
+const listEl = document.getElementById('t-list')!;
+const store = {
+  get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode: fine */ } },
+};
+let mode: 'title' | 'tutorial' | 'challenge' | 'lab' = 'title';
+const tutorial = new Tutorial(tutPanel, {
+  apply: (s: TutorialSetup) => {
+    challengeId = ''; challengeSel.value = ''; startChallenge('');
+    speciesKey = s.species; floorKey = s.floor; spawn = s.spawn;
+    speciesSel.value = speciesKey; floorSel.value = floorKey; spawnSel.value = spawn;
+    setScale(s.scale);
+  },
+  finish: next => {
+    if (next !== 'menu') store.set('bugslife.tutorialDone', '1');
+    if (next === 'challenge') enterMode('challenge', CHALLENGES[0].id);
+    else enterMode(next === 'menu' ? 'title' : next);
+  },
+});
+function enterMode(m: typeof mode, chId = '') {
+  mode = m;
+  titleEl.hidden = m !== 'title';
+  tutPanel.hidden = m !== 'tutorial';
+  menuBtn.hidden = m === 'title';
+  controlsEl.hidden = helpEl.hidden = m === 'title' || m === 'tutorial';
+  if (m === 'tutorial') tutorial.start();
+  if (m === 'challenge') { challengeSel.value = chId; startChallenge(chId); reset(); }
+  if (m === 'lab') { challengeSel.value = ''; startChallenge(''); reset(); }
+  if (m === 'title') { listEl.hidden = true; updateTitle(); }
+}
+function updateTitle() {
+  const done = store.get('bugslife.tutorialDone') === '1';
+  document.getElementById('t-tutorial')!.className = done ? '' : 'primary';
+  document.getElementById('t-challenges')!.className = done ? 'primary' : '';
+}
+for (const c of CHALLENGES) {
+  const b = document.createElement('button'); b.textContent = c.title;
+  b.addEventListener('click', () => enterMode('challenge', c.id));
+  listEl.appendChild(b);
+}
+document.getElementById('t-tutorial')!.addEventListener('click', () => enterMode('tutorial'));
+document.getElementById('t-challenges')!.addEventListener('click', () => { listEl.hidden = !listEl.hidden; });
+document.getElementById('t-lab')!.addEventListener('click', () => enterMode('lab'));
+menuBtn.addEventListener('click', () => { menuBtn.blur(); enterMode('title'); });
+if (matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches) (titleEl.querySelector('.touch') as HTMLElement).hidden = false;
 
 renderer.snapCamera(world);
 scaleInput.value = String(Math.log10(scale));
 spawnSel.value = spawn; speciesSel.value = speciesKey; floorSel.value = floorKey;
 if (CHALLENGES.some(c => c.id === challengeId)) { challengeSel.value = challengeId; startChallenge(challengeId); } else challengeId = '';
+if (location.hash.length > 1) enterMode(challengeId ? 'challenge' : 'lab', challengeId); else enterMode('title');
 requestAnimationFrame(frame);
 
 // handy for debugging in the console
