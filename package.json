@@ -7,15 +7,20 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --no-warnings tests/headless.ts",
+    "test": "node --experimental-strip-types --no-warnings tests/headless.ts && node --experimental-strip-types --no-warnings tests/fly3d.ts",
     "standalone": "node scripts/make-standalone.mjs",
     "params": "node --experimental-strip-types --no-warnings scripts/gen-params.ts",
     "bench": "node --experimental-strip-types --no-warnings scripts/bench.ts",
-    "pars": "node --experimental-strip-types --no-warnings scripts/campaign-pars.ts"
+    "pars": "node --experimental-strip-types --no-warnings scripts/campaign-pars.ts",
+    "test3d": "node --experimental-strip-types --no-warnings tests/fly3d.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "@types/three": "0.180.0",
     "typescript": "^5.6.0",
     "vite": "^6.0.0"
+  },
+  "dependencies": {
+    "three": "0.180.0"
   }
 }
