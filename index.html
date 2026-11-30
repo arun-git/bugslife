@@ -59,6 +59,37 @@
   #title .list button { background: #161a22; color: #e5e7eb; border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; padding: 6px 8px; font: inherit; text-align: left; }
   #title .note { color: #9ca3af; margin-top: 18px; font-size: 12px; }
   #title .touch { color: #fbbf24; }
+  #challenge-panel .sub { display: flex; justify-content: space-between; gap: 10px; color: #9ca3af; margin-top: 4px; }
+  #challenge-panel .code, #levels .code { color: #fbbf24; font-weight: 700; margin-right: 4px; }
+  #challenge-panel.result { right: 50%; bottom: auto; top: 50%; transform: translate(50%, -50%); width: min(460px, calc(100vw - 32px)); padding: 18px 20px; max-height: calc(100vh - 32px); overflow: auto; }
+  #challenge-panel.result h2 { font-size: 22px; margin: 4px 0 6px; }
+  #challenge-panel .kicker { color: #9ca3af; }
+  #challenge-panel h2.win { color: #86efac; }
+  #challenge-panel h2.lose { color: #fca5a5; }
+  #challenge-panel .stars { font-size: 34px; color: #fbbf24; letter-spacing: 4px; margin-top: 6px; }
+  #challenge-panel .why { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: rgba(255,255,255,0.05); }
+  #challenge-panel .why.lose { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.35); }
+  #challenge-panel .why b { color: #fca5a5; display: block; margin-bottom: 2px; }
+  #challenge-panel .why p { margin: 5px 0; color: #e5e7eb; }
+  #challenge-panel .btns button { margin-top: 0; }
+  #challenge-panel button.primary { background: #fbbf24; color: #111; border-color: #fbbf24; font-weight: 600; }
+  #controls.scale-only > :not(:first-child):not([for=scale]):not(#scale):not(.presets) { display: none; }
+  .overlay { position: fixed; inset: 0; background: rgba(10,12,16,0.85); backdrop-filter: blur(3px); overflow: auto; padding: 16px; }
+  #levels .card { max-width: 860px; margin: 0 auto; }
+  #levels .lv-head { display: flex; align-items: center; gap: 12px; margin: 8px 0 4px; }
+  #levels .lv-head h2 { font-size: 24px; margin: 0; }
+  #levels .lv-head span { color: #fbbf24; flex: 1; }
+  #levels .lv-head button { background: #1f2430; color: #e5e7eb; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 5px 10px; font: inherit; }
+  #levels h3 { font-size: 15px; margin: 18px 0 8px; }
+  #levels h3 small { color: #9ca3af; font-weight: 400; margin-left: 6px; }
+  #levels .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  #levels .tile { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; background: #161a22; color: #e5e7eb; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 9px 10px; font: inherit; min-height: 84px; }
+  #levels .tile:hover:not(:disabled) { border-color: #fbbf24; }
+  #levels .tile.won { border-color: rgba(134,239,172,0.4); }
+  #levels .tile:disabled { opacity: .45; cursor: default; }
+  #levels .tile .name { flex: 1; }
+  #levels .tile .st { color: #fbbf24; letter-spacing: 2px; }
+  #levels .tile .best { color: #9ca3af; font-size: 11px; }
 </style>
 </head>
 <body>
@@ -110,14 +141,15 @@
 <div id="tutorial" class="panel" hidden></div>
 <button id="menu-btn" hidden>Menu (Esc)</button>
 
+<div id="levels" class="overlay" hidden><div class="card"></div></div>
+
 <div id="title">
   <div class="card">
     <h1>Live a <span>Bug’s</span> Life</h1>
     <div class="tag">Be an ant, a flea or a fly. Real physics, tiny bodies, very different rules.</div>
     <div class="main">
       <button id="t-tutorial" class="primary">Learn to be a bug<small>1-minute tutorial</small></button>
-      <button id="t-challenges">Challenges<small>six physics puzzles</small></button>
-      <div id="t-list" class="list" hidden></div>
+      <button id="t-challenges">Levels<small>21 physics puzzles in 5 chapters</small></button>
       <button id="t-lab">Physics lab<small>free play: change size, bug and surface</small></button>
     </div>
     <div class="note">Best with a keyboard and mouse. <span class="touch" hidden>Touch screens are not supported yet.</span></div>

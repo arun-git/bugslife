@@ -71,6 +71,7 @@ export class ChallengeRun {
   summary = '';
   lines: string[] = [];
   progress = 0;
+  endT = 0;            // sim time when the run was decided
   maxY = 0; holdT = 0; bestDx = 0; minMargin = Infinity; fell = false; private noGrip = 0;
 
   def: ChallengeDef; world: World;
@@ -117,14 +118,14 @@ export class ChallengeRun {
         this.progress = Math.max(this.progress, Math.min(1, b.pos.y / (w.H - 3 * L)));
         won = b.pos.y >= w.H - 3 * L; break;
     }
-    if (won) { this.status = 'won'; this.summary = 'Goal reached.'; this.lines = this.explainWin(); return; }
+    if (won) { this.endT = w.t; this.status = 'won'; this.summary = 'Goal reached.'; this.lines = this.explainWin(); return; }
 
     // a climber that has lost its grip for half a second has fallen
     if ((g.kind === 'ceilingFar' || g.kind === 'touch') && this.noGrip > 0.5) { this.fell = true; this.finishLoss('You fell.'); return; }
     if (w.t >= this.def.timeLimit) this.finishLoss('Out of time.');
   }
 
-  private finishLoss(head: string) { this.status = 'lost'; this.summary = head; this.lines = this.explainLoss(); }
+  private finishLoss(head: string) { this.endT = this.world.t; this.status = 'lost'; this.summary = head; this.lines = this.explainLoss(); }
 
   private where(): string {
     const b = this.world.bug, L = b.L, w = this.world;
@@ -135,7 +136,7 @@ export class ChallengeRun {
 
   private explainWin(): string[] {
     const out: string[] = [`Time ${this.world.t.toFixed(1)} s.`];
-    if (isFinite(this.minMargin)) out.push(`Weakest grip you ever had: capacity/load = ${this.minMargin.toFixed(1)}×.`);
+    if (isFinite(this.minMargin) && this.minMargin < 99) out.push(`Weakest grip you ever had: capacity/load = ${this.minMargin.toFixed(1)}×.`);
     const Sx = this.world.sense;
     if (Sx.fired) out.push(`Silk shots ${Sx.fired}, snapped ${Sx.snaps.length}. Silk limit ${(silkTmax(this.world.bug.L) * 1e3).toFixed(2)} mN = ${(silkTmax(this.world.bug.L) / this.world.tele.weight).toFixed(0)} body weights.`);
     if (this.def.goal.kind === 'touch') out.push(`Found the sugar at ${this.world.t.toFixed(0)} s after palpating ${(100 * Math.min(1, Sx.touched.size / Sx.perimeterBins)).toFixed(0)}% of the room's surface.`);
