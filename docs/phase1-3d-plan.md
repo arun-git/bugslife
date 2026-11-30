@@ -1,6 +1,6 @@
 # Live a Bug's Life — 3D plan (Phase 1.5)
 
-Status: plan only, nothing built. Written after M3 of the 2D simulator. Estimates are rough and unmeasured.
+Status: step 2 (3D flight sandbox) has a first playable slice: the "Kitchen Flight" beta at `/3d/` (`src/core3d/`, `src/app3d/`, `tests/fly3d.ts`). In-plane 3D flight reproduces the 2D flight exactly (0 m deviation over 3 s). 3D climbing/jumping (step 3) not started.
 
 ## Decision
 Do **not** convert the whole simulator to 3D now. Order of work:

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Live a Bug's Life 3D: Kitchen Flight</title>
+<meta name="description" content="Fly a 2.5 mm fruit fly through a real-scale kitchen. Real wing physics, real fuel, real distances." />
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #0f1218; font: 13px/1.45 ui-sans-serif, system-ui, sans-serif; color: #e5e7eb; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  .panel { position: fixed; background: rgba(15,18,24,0.78); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 10px 12px; }
+  #hud { top: 12px; left: 12px; width: 260px; font-variant-numeric: tabular-nums; }
+  #hud h1 { font-size: 13px; margin: 0 0 2px; }
+  #hud .goal { color: #fbbf24; font-weight: 600; margin-bottom: 6px; }
+  #hud .row { display: flex; justify-content: space-between; gap: 14px; }
+  #hud .k { color: #9ca3af; }
+  #hud .bar { height: 7px; border-radius: 4px; background: rgba(255,255,255,0.12); margin: 3px 0 7px; overflow: hidden; position: relative; }
+  #hud .bar > i { display: block; height: 100%; width: 0; background: #86efac; }
+  #hud .bar > b { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; opacity: .6; }
+  #status { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.1); color: #cbd5e1; min-height: 18px; }
+  #status.warn { color: #fca5a5; }
+  #status.good { color: #86efac; }
+  #lesson { left: 50%; transform: translateX(-50%); bottom: 16px; max-width: 560px; text-align: center; color: #dbeafe; transition: opacity .4s; }
+  #lesson b { color: #fbbf24; }
+  #keys { bottom: 12px; right: 12px; color: #9ca3af; font-size: 12px; }
+  #keys b { color: #e5e7eb; }
+  #arrow { position: fixed; pointer-events: none; color: #fbbf24; font: 600 12px/1 ui-sans-serif, system-ui, sans-serif; text-shadow: 0 1px 3px #000; white-space: nowrap; transform: translate(-50%, -50%); }
+  #arrow i { display: inline-block; font-style: normal; font-size: 20px; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10,12,16,0.72); backdrop-filter: blur(3px); padding: 16px; }
+  [hidden] { display: none !important; }
+  .card { max-width: 540px; width: 100%; text-align: center; background: rgba(15,18,24,0.9); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 22px; box-sizing: border-box; }
+  .card h1 { font-size: 30px; margin: 0; } .card h1 span { color: #fbbf24; }
+  .card p { color: #cbd5e1; margin: 8px 0; }
+  .card .beta { display: inline-block; font-size: 11px; color: #111; background: #fbbf24; border-radius: 4px; padding: 1px 6px; vertical-align: middle; margin-left: 6px; }
+  .card .sizes { display: flex; gap: 6px; justify-content: center; margin: 12px 0 4px; flex-wrap: wrap; }
+  .card button { padding: 9px 14px; font: 600 14px/1.2 ui-sans-serif, system-ui, sans-serif; border-radius: 8px; background: #1f2430; color: #e5e7eb; border: 1px solid rgba(255,255,255,0.18); cursor: pointer; }
+  .card button small { display: block; font-weight: 400; font-size: 11px; opacity: .75; margin-top: 2px; }
+  .card button.on { border-color: #fbbf24; }
+  .card button.primary { background: #fbbf24; color: #111; border-color: #fbbf24; width: 240px; margin-top: 12px; }
+  .card .ctl { text-align: left; display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 14px auto 0; max-width: 360px; color: #cbd5e1; }
+  .card .ctl b { color: #fff; }
+  .card a { color: #93c5fd; }
+  .card .stars { font-size: 30px; color: #fbbf24; letter-spacing: 4px; margin: 6px 0; }
+  .card .lines p { text-align: left; }
+  .card.won h2 { color: #86efac; } .card.lost h2 { color: #fca5a5; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="panel" hidden>
+  <h1 id="h-cp">Checkpoint 1 / 7</h1>
+  <div class="goal" id="h-goal"></div>
+  <div class="row"><span class="k">Time</span><span id="h-time"></span></div>
+  <div class="row"><span class="k">Fuel</span><span id="h-fuel"></span></div>
+  <div class="bar"><i id="b-fuel"></i></div>
+  <div class="row"><span class="k">Wing power / muscle limit</span><span id="h-power"></span></div>
+  <div class="bar"><i id="b-power"></i><b id="b-hover" title="hover power"></b></div>
+  <div class="row"><span class="k">Wing beat</span><span id="h-f"></span></div>
+  <div class="row"><span class="k">Speed</span><span id="h-speed"></span></div>
+  <div class="row"><span class="k">Reynolds number</span><span id="h-re"></span></div>
+  <div class="row"><span class="k">Height above surface</span><span id="h-alt"></span></div>
+  <div id="status"></div>
+</div>
+<div id="arrow" hidden><i>➤</i><div id="arrow-d"></div></div>
+<div id="lesson" class="panel" hidden></div>
+<div id="keys" class="panel" hidden><b>WASD</b> fly · <b>Space</b> up / take off · <b>Shift</b> down / land · <b>Mouse</b> look (click to lock) · <b>Wheel</b> zoom · <b>R</b> restart · <b>Esc</b> menu</div>
+
+<div id="start" class="overlay">
+  <div class="card">
+    <h1>Kitchen <span>Flight</span><span class="beta">3D beta</span></h1>
+    <p>You are a 2.5 mm fruit fly in an ordinary kitchen. The counter is 360 of your body lengths high. Fly through 7 checkpoints and land on the window sill.</p>
+    <p>Your wings carry about 40 seconds of fuel. Land on sugar to drink and refuel.</p>
+    <div class="sizes" id="sizes">
+      <button data-s="1" class="on">Fruit fly ×1<small>2.5 mm, the real size</small></button>
+      <button data-s="3">×3<small>7.5 mm, house-fly size</small></button>
+      <button data-s="8">×8<small>2 cm: try it and find out</small></button>
+    </div>
+    <div class="ctl">
+      <b>W A S D</b><span>fly forward, left, back, right (relative to the camera)</span>
+      <b>Space</b><span>take off / climb</span>
+      <b>Shift</b><span>descend; touch a surface to land</span>
+      <b>Mouse</b><span>look around (click the scene to lock the mouse)</span>
+      <b>Wheel</b><span>camera distance</span>
+    </div>
+    <button class="primary" id="go">Fly</button>
+    <p style="margin-top:14px;font-size:12px"><a href="../">← Back to the 2D game</a> · Best with a keyboard and mouse.</p>
+  </div>
+</div>
+
+<div id="result" class="overlay" hidden>
+  <div class="card" id="result-card">
+    <h2 id="r-title"></h2>
+    <div class="stars" id="r-stars"></div>
+    <div class="lines" id="r-lines"></div>
+    <button class="primary" id="again">Fly again</button>
+    <p style="margin-top:12px"><a href="#" id="r-menu">Change size</a> · <a href="../">2D game</a></p>
+  </div>
+</div>
+
+<script type="module" src="/src/app3d/main.ts"></script>
+</body>
+</html>
