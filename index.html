@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Live a Bug's Life — Phase 1 (M0–M5)</title>
+<title>Live a Bug's Life</title>
+<meta name="description" content="A physics game: be an ant, a flea or a fly, and find out why small bodies play by different rules." />
 <style>
   :root { color-scheme: dark; }
   html, body { margin: 0; height: 100%; background: #0f1218; font: 13px/1.45 ui-sans-serif, system-ui, sans-serif; color: #e5e7eb; overflow: hidden; }
@@ -30,6 +31,34 @@
   #challenge-panel button { background: #1f2430; color: #e5e7eb; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 4px 10px; font: inherit; margin-top: 6px; }
   #help { bottom: 12px; left: 12px; color: #cbd5e1; max-width: 520px; }
   #help b { color: #fff; }
+  #tutorial { bottom: 12px; right: 12px; width: 340px; }
+  #tutorial h2 { font-size: 15px; margin: 6px 0 4px; }
+  #tutorial p { margin: 6px 0; color: #cbd5e1; }
+  #tutorial .ok { color: #86efac; }
+  #tutorial .lesson { color: #93c5fd; }
+  #tutorial .dots { display: flex; gap: 5px; }
+  #tutorial .dots i { width: 22px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.15); }
+  #tutorial .dots i.cur { background: #fbbf24; }
+  #tutorial .dots i.on { background: #86efac; }
+  .btns { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  button { cursor: pointer; }
+  .btns button, #menu-btn { background: #1f2430; color: #e5e7eb; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 5px 10px; font: inherit; }
+  button.primary { background: #fbbf24; color: #111; border-color: #fbbf24; font-weight: 600; }
+  #menu-btn { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); }
+  #title { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10,12,16,0.72); backdrop-filter: blur(3px); padding: 16px; }
+  #title[hidden], [hidden] { display: none !important; }
+  #title .card { max-width: 520px; width: 100%; text-align: center; }
+  #title h1 { font-size: 40px; margin: 0; letter-spacing: -.01em; }
+  #title h1 span { color: #fbbf24; }
+  #title .tag { color: #cbd5e1; font-size: 15px; margin: 8px 0 22px; }
+  #title .main { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  #title .main button { width: 280px; max-width: 100%; padding: 10px 14px; font: 600 15px/1.2 ui-sans-serif, system-ui, sans-serif; border-radius: 8px; background: #1f2430; color: #e5e7eb; border: 1px solid rgba(255,255,255,0.18); }
+  #title .main button.primary { background: #fbbf24; color: #111; border-color: #fbbf24; }
+  #title .main button small { display: block; font-weight: 400; font-size: 12px; opacity: .75; margin-top: 2px; }
+  #title .list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px auto 0; max-width: 420px; text-align: left; }
+  #title .list button { background: #161a22; color: #e5e7eb; border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; padding: 6px 8px; font: inherit; text-align: left; }
+  #title .note { color: #9ca3af; margin-top: 18px; font-size: 12px; }
+  #title .touch { color: #fbbf24; }
 </style>
 </head>
 <body>
@@ -76,6 +105,23 @@
   <b>WASD / arrows</b> walk &amp; climb (direction is screen-relative) · <b>hold mouse</b> pull the bug toward the cursor (a peel test: up to 30 body weights) ·
   <b>hold Space</b> to wind the spring (aim with the mouse), <b>release</b> to jump · <b>V</b> wings on/off (Fly: then W/S/A/D fly) · <b>right-click</b> shoot silk at the cursor (again = cut) · <b>Q</b>/<b>C</b> reel in/out · <b>E</b> toggle pad adhesion · <b>F</b> force overlay · <b>T</b> slow motion · <b>R</b> reset.<br>
   Try: Flea + dusty floor + a shallow aim (watch the cone turn red), or pick a challenge in Mode. <b>Export params</b> saves the body you see as <code>params.json</code> for the bench; <b>Import params</b> runs a (calibrated) file.
+</div>
+
+<div id="tutorial" class="panel" hidden></div>
+<button id="menu-btn" hidden>Menu (Esc)</button>
+
+<div id="title">
+  <div class="card">
+    <h1>Live a <span>Bug’s</span> Life</h1>
+    <div class="tag">Be an ant, a flea or a fly. Real physics, tiny bodies, very different rules.</div>
+    <div class="main">
+      <button id="t-tutorial" class="primary">Learn to be a bug<small>1-minute tutorial</small></button>
+      <button id="t-challenges">Challenges<small>six physics puzzles</small></button>
+      <div id="t-list" class="list" hidden></div>
+      <button id="t-lab">Physics lab<small>free play: change size, bug and surface</small></button>
+    </div>
+    <div class="note">Best with a keyboard and mouse. <span class="touch" hidden>Touch screens are not supported yet.</span></div>
+  </div>
 </div>
 
 <script type="module" src="/src/app/main.ts"></script>
