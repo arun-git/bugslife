@@ -8,6 +8,8 @@ import { FixedStep, G } from '../core/physics.ts';
 import { InputCollector } from '../input/collector.ts';
 import { Renderer } from '../render/renderer.ts';
 import { Tutorial } from './tutorial.ts';
+import { CHAPTERS, LEVELS, findLevel, levelCode, nextLevel, par2, record, starsFor, unlocked } from '../campaign/campaign.ts';
+import type { Progress } from '../campaign/campaign.ts';
 import type { TutorialSetup } from './tutorial.ts';
 
 const canvas = document.getElementById('c') as HTMLCanvasElement;
@@ -34,8 +36,10 @@ let speciesKey = (hp.get('species') ?? 'ant') in SPECIES ? (hp.get('species') ??
 let floorKey = (hp.get('floor') ?? 'paper') in MATERIALS ? (hp.get('floor') ?? 'paper') : 'paper';
 let run: ChallengeRun | null = null;                       // active challenge (null = free play)
 let challengeId = hp.get('challenge') ?? '';
+/** A campaign level wins over a built-in challenge of the same id (same physics; the campaign copy may differ in text). */
+const findDef = (id: string) => findLevel(id)?.def ?? CHALLENGES.find(c => c.id === id);
 const newWorld = () => {
-  const def = CHALLENGES.find(c => c.id === challengeId);
+  const def = findDef(challengeId);
   if (def) { run = ChallengeRun.make(def, scale); return run.world; }
   run = null;
   const w = new World(SPECIES[speciesKey], scale, spawn);
@@ -44,13 +48,13 @@ const newWorld = () => {
 };
 const startChallenge = (id: string) => {
   challengeId = id;
-  const def = CHALLENGES.find(c => c.id === id);
+  const def = findDef(id);
   if (def) { scale = def.scale; scaleInput.value = String(Math.log10(scale)); }
   if (def) { speciesSel.value = def.species; floorSel.value = def.floor ?? 'paper'; spawnSel.value = def.spawn; }   // show what the challenge uses
   else { speciesSel.value = speciesKey; floorSel.value = floorKey; spawnSel.value = spawn; }                      // back to the free-play choices
   for (const el of [speciesSel, floorSel, spawnSel]) el.disabled = !!def;
 };
-{ const d0 = CHALLENGES.find(c => c.id === challengeId); if (d0) scale = d0.scale; }   // a deep-linked challenge starts at its own size
+{ const d0 = findDef(challengeId); if (d0) scale = d0.scale; }   // a deep-linked challenge starts at its own size
 let world = newWorld();
 let overlay = { forces: true, pads: true };
 let timeScale = 1;
@@ -64,7 +68,7 @@ const sci = (n: number) => (n === 0 ? '0' : n.toExponential(1));
 const paramsMsg = document.getElementById('params-msg')!;
 const importFile = document.getElementById('import-file') as HTMLInputElement;
 document.getElementById('export-params')!.addEventListener('click', e => {
-  const def = CHALLENGES.find(c => c.id === challengeId);
+  const def = findDef(challengeId);
   const key = def ? def.species : speciesKey, sc = scale;
   const f = exportParams(SPECIES[key], sc);
   const a = document.createElement('a');
@@ -161,28 +165,55 @@ function updateHud() {
 }
 
 let panelKey = '';
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const starStr = (n: number, of = 3) => '★'.repeat(n) + '☆'.repeat(of - n);
+let recorded: ChallengeRun | null = null;           // the run whose win was already saved
+let lastResult: { stars: number; improved: boolean; best: number } | null = null;
 function updateChallengePanel() {
   if (!run) { chPanel.hidden = true; panelKey = ''; return; }
   chPanel.hidden = false;
   const r = run, d = r.def;
-  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const lvl = mode === 'challenge' ? findLevel(d.id) : undefined;
+  if (lvl && r.status === 'won' && recorded !== r) {
+    recorded = r;
+    const improved = record(progress, lvl, r.endT);
+    if (improved) saveProgress();
+    lastResult = { stars: starsFor(lvl, r.endT), improved, best: progress[d.id].best };
+  }
   const secs = r.status === 'running' ? Math.ceil(r.timeLeft) : -1;
-  const key = `${d.id}|${r.status}|${secs}|${Math.round(r.progress * 100)}`;
+  const key = `${d.id}|${r.status}|${secs}|${Math.round(r.progress * 100)}|${mode}`;
   if (key === panelKey) return;
   panelKey = key;
-  let html = `<h2>${esc(d.title)}</h2><div>${esc(d.brief)}</div>` +
-    `<div class="bar"><i style="width:${Math.round(r.progress * 100)}%"></i></div>`;
-  if (r.status === 'running') html += `<div style="color:#9ca3af">${secs} s left</div>`;
-  else {
-    html += `<div class="res ${r.status}"><div class="head">${r.status === 'won' ? 'Success' : 'Failed'} · ${esc(r.summary)}</div>` +
-      r.lines.map(l => `<p>${esc(l)}</p>`).join('') + `<button id="retry">Retry (R)</button>`;
-    const i = CHALLENGES.indexOf(d);
-    if (r.status === 'won' && i < CHALLENGES.length - 1) html += ` <button id="next">Next challenge</button>`;
-    html += '</div>';
+  chPanel.classList.toggle('result', r.status !== 'running');
+  const head = lvl ? `<span class="code">${levelCode(d.id)}</span> ${esc(d.title)}` : esc(d.title);
+  let html = '';
+  if (r.status === 'running') {
+    html = `<h2>${head}</h2><div>${esc(d.brief)}</div>` +
+      `<div class="bar"><i style="width:${Math.round(r.progress * 100)}%"></i></div>` +
+      `<div class="sub"><span>${secs} s left</span>${lvl ? `<span>★★★ ≤ ${lvl.par3} s · ★★ ≤ ${par2(lvl)} s</span>` : ''}</div>`;
+  } else if (r.status === 'won') {
+    html = `<div class="kicker">${head}</div>`;
+    if (lvl && lastResult) html += `<div class="stars">${starStr(lastResult.stars)}</div>` +
+      `<h2 class="win">Done in ${r.endT.toFixed(1)} s${lastResult.improved ? ' · new best' : ''}</h2>` +
+      (lastResult.stars < 3 ? `<div class="sub">${lastResult.stars === 2 ? `★★★ needs ≤ ${lvl.par3} s` : `★★ needs ≤ ${par2(lvl)} s`}</div>` : '');
+    else html += `<h2 class="win">Success</h2>`;
+    html += `<div class="why">${r.lines.filter(l => !(lvl && /^Time [\d.]+ s\.$/.test(l))).map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
+  } else {
+    html = `<div class="kicker">${head}</div><h2 class="lose">${esc(r.summary)}</h2>` +
+      `<div class="why lose"><b>Why it failed</b>${r.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
+  }
+  if (r.status !== 'running') {
+    const nx = lvl ? nextLevel(d.id) : CHALLENGES[CHALLENGES.indexOf(d) + 1];
+    const canNext = nx && (lvl ? unlocked(progress, (nx as { def: { id: string } }).def.id) : r.status === 'won');
+    html += `<div class="btns">${r.status === 'won' && canNext ? '<button id="next" class="primary">Next level</button>' : ''}<button id="retry"${r.status === 'lost' ? ' class="primary"' : ''}>Retry (R)</button>${lvl ? '<button id="to-levels">All levels</button>' : ''}</div>`;
   }
   chPanel.innerHTML = html;
   document.getElementById('retry')?.addEventListener('click', () => reset());
-  document.getElementById('next')?.addEventListener('click', () => { const n = CHALLENGES[CHALLENGES.indexOf(d) + 1]; challengeSel.value = n.id; startChallenge(n.id); reset(); });
+  document.getElementById('to-levels')?.addEventListener('click', () => enterMode('levels'));
+  document.getElementById('next')?.addEventListener('click', () => {
+    if (lvl) { const n = nextLevel(d.id)!; enterMode('challenge', n.def.id); return; }
+    const n = CHALLENGES[CHALLENGES.indexOf(d) + 1]; challengeSel.value = n.id; startChallenge(n.id); reset();
+  });
 }
 
 function frame(now: number) {
@@ -195,7 +226,7 @@ function frame(now: number) {
   const coreEdges: InputFrame['edges'] = [];
   for (const e of raw.edges) {
     if (e.type === 'down' && e.code === 'Escape') { enterMode(mode === 'title' ? 'lab' : 'title'); continue; }
-    if (mode === 'title') continue;                     // the title screen swallows game keys
+    if (mode === 'title' || mode === 'levels') continue;                     // the title screen swallows game keys
     if (e.type === 'down') {
       if (e.code === 'KeyR') { reset(); continue; }
       if (e.code === 'KeyF') { overlay = { forces: !overlay.forces, pads: !overlay.forces }; continue; }
@@ -206,7 +237,7 @@ function frame(now: number) {
 
   let first = true;
   const res = loop.advance(simClock, dt => {
-    const idle = mode === 'title';
+    const idle = mode === 'title' || mode === 'levels';
     world.step(dt, { held: idle ? EMPTY_INPUT.held : raw.held, edges: first ? coreEdges : EMPTY_INPUT.edges, mouse: idle ? EMPTY_INPUT.mouse : raw.mouse });
     run?.update(dt);
     first = false;
@@ -227,12 +258,16 @@ const titleEl = document.getElementById('title')!;
 const tutPanel = document.getElementById('tutorial')!;
 const menuBtn = document.getElementById('menu-btn') as HTMLButtonElement;
 const controlsEl = document.getElementById('controls')!, helpEl = document.getElementById('help')!;
-const listEl = document.getElementById('t-list')!;
 const store = {
   get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode: fine */ } },
 };
-let mode: 'title' | 'tutorial' | 'challenge' | 'lab' = 'title';
+let mode: 'title' | 'levels' | 'tutorial' | 'challenge' | 'lab' = 'title';
+const PROGRESS_KEY = 'bugslife.progress/1';
+let progress: Progress = {};
+try { progress = JSON.parse(store.get(PROGRESS_KEY) ?? '{}') ?? {}; } catch { progress = {}; }
+const saveProgress = () => store.set(PROGRESS_KEY, JSON.stringify(progress));
+const levelsEl = document.getElementById('levels')!;
 const tutorial = new Tutorial(tutPanel, {
   apply: (s: TutorialSetup) => {
     challengeId = ''; challengeSel.value = ''; startChallenge('');
@@ -242,33 +277,50 @@ const tutorial = new Tutorial(tutPanel, {
   },
   finish: next => {
     if (next !== 'menu') store.set('bugslife.tutorialDone', '1');
-    if (next === 'challenge') enterMode('challenge', CHALLENGES[0].id);
+    if (next === 'challenge') enterMode('challenge', LEVELS[0].def.id);
     else enterMode(next === 'menu' ? 'title' : next);
   },
 });
 function enterMode(m: typeof mode, chId = '') {
   mode = m;
+  const lvl = m === 'challenge' ? findLevel(chId) : undefined;
   titleEl.hidden = m !== 'title';
+  levelsEl.hidden = m !== 'levels';
   tutPanel.hidden = m !== 'tutorial';
-  menuBtn.hidden = m === 'title';
-  controlsEl.hidden = helpEl.hidden = m === 'title' || m === 'tutorial';
+  menuBtn.hidden = m === 'title' || m === 'levels';
+  helpEl.hidden = !(m === 'lab' || (m === 'challenge' && !lvl));     // campaign briefs already say which keys to use
+  controlsEl.hidden = !(m === 'lab' || (m === 'challenge' && (!lvl || lvl.allowScale)));
+  controlsEl.classList.toggle('scale-only', !!lvl);
   if (m === 'tutorial') tutorial.start();
   if (m === 'challenge') { challengeSel.value = chId; startChallenge(chId); reset(); }
   if (m === 'lab') { challengeSel.value = ''; startChallenge(''); reset(); }
-  if (m === 'title') { listEl.hidden = true; updateTitle(); }
+  if (m === 'title') updateTitle();
+  if (m === 'levels') renderLevels();
 }
 function updateTitle() {
   const done = store.get('bugslife.tutorialDone') === '1';
   document.getElementById('t-tutorial')!.className = done ? '' : 'primary';
   document.getElementById('t-challenges')!.className = done ? 'primary' : '';
 }
-for (const c of CHALLENGES) {
-  const b = document.createElement('button'); b.textContent = c.title;
-  b.addEventListener('click', () => enterMode('challenge', c.id));
-  listEl.appendChild(b);
+function renderLevels() {
+  const total = LEVELS.reduce((n, l) => n + (progress[l.def.id]?.stars ?? 0), 0);
+  let html = `<div class="lv-head"><h2>Levels</h2><span>${total} / ${3 * LEVELS.length} ★</span><button id="lv-back">Back (Esc)</button></div>`;
+  CHAPTERS.forEach((c, ci) => {
+    html += `<section><h3>${ci + 1}. ${esc(c.title)} <small>${esc(c.trait)}</small></h3><div class="tiles">`;
+    c.levels.forEach((l, li) => {
+      const open = unlocked(progress, l.def.id), p = progress[l.def.id];
+      html += `<button class="tile${p ? ' won' : ''}" data-id="${l.def.id}"${open ? '' : ' disabled'}>` +
+        `<span class="code">${ci + 1}-${li + 1}</span><span class="name">${esc(l.def.title)}</span>` +
+        `<span class="st">${open ? starStr(p?.stars ?? 0) : '🔒'}</span>${p ? `<span class="best">best ${p.best.toFixed(1)} s</span>` : ''}</button>`;
+    });
+    html += '</div></section>';
+  });
+  levelsEl.querySelector('.card')!.innerHTML = html;
+  levelsEl.querySelectorAll<HTMLButtonElement>('.tile').forEach(b => b.addEventListener('click', () => enterMode('challenge', b.dataset.id!)));
+  document.getElementById('lv-back')!.addEventListener('click', () => enterMode('title'));
 }
 document.getElementById('t-tutorial')!.addEventListener('click', () => enterMode('tutorial'));
-document.getElementById('t-challenges')!.addEventListener('click', () => { listEl.hidden = !listEl.hidden; });
+document.getElementById('t-challenges')!.addEventListener('click', () => enterMode('levels'));
 document.getElementById('t-lab')!.addEventListener('click', () => enterMode('lab'));
 menuBtn.addEventListener('click', () => { menuBtn.blur(); enterMode('title'); });
 if (matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches) (titleEl.querySelector('.touch') as HTMLElement).hidden = false;
@@ -276,7 +328,7 @@ if (matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').ma
 renderer.snapCamera(world);
 scaleInput.value = String(Math.log10(scale));
 spawnSel.value = spawn; speciesSel.value = speciesKey; floorSel.value = floorKey;
-if (CHALLENGES.some(c => c.id === challengeId)) { challengeSel.value = challengeId; startChallenge(challengeId); } else challengeId = '';
+if (findDef(challengeId)) { challengeSel.value = challengeId; startChallenge(challengeId); } else challengeId = '';
 if (location.hash.length > 1) enterMode(challengeId ? 'challenge' : 'lab', challengeId); else enterMode('title');
 requestAnimationFrame(frame);
 

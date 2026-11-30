@@ -8,6 +8,7 @@ npm install
 npm run dev          # http://localhost:5173
 npm test             # headless physics regression tests (Node 22+)
 npm run build        # typecheck + production build
+npm run pars         # solver time and 3-star par for every campaign level
 npm run standalone   # one self-contained dist/live-a-bugs-life.html (double-click to play)
 ```
 Deep links: `index.html#spawn=ceiling&scale=10&species=flea&floor=dusty` (spawn = floor | left | ceiling | right, species = ant | flea | fly, challenge = ceiling-crossing | dusty-hopper | high-jump | size-limit, floor = paper | glass | dusty).
@@ -17,6 +18,8 @@ Deep links: `index.html#spawn=ceiling&scale=10&species=flea&floor=dusty` (spawn 
 - **itch.io:** `npm run standalone`, then upload `dist/live-a-bugs-life.html` as an HTML game (rename it `index.html` or zip it). Suggested embed size 1280×800.
 
 The game opens on a title screen with a 5-step tutorial (`src/app/tutorial.ts`); any `#…` deep link skips the title. Esc returns to the menu.
+
+**Campaign** (`src/campaign/campaign.ts`): 21 levels in 5 chapters (Climb, Jump, Fly, Feel, Silk) built from the six built-in challenges and the bot-validated `e5/accepted/` specs. ★ = goal reached, ★★★ = within `par3`, ★★ = halfway between `par3` and the time limit. `par3` is 1.5× the scripted solver's time (`npm run pars` prints them; `npm test` checks the solver still earns 3 stars everywhere). The first level of each chapter is open and each win unlocks the next; progress is kept in the browser's localStorage. The scale slider is only shown on the two levels whose lesson is changing size (2-6, 3-5).
 
 ## Controls
 WASD / arrows walk and climb (screen-relative) · hold mouse = pull the bug toward the cursor (up to 30 body weights; a peel test) ·

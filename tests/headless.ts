@@ -9,6 +9,9 @@ import { CHALLENGES, ChallengeRun } from '../src/core/challenges.ts';
 import { exportParams, importParams, predict, calibrate } from '../src/core/params.ts';
 import type { ParamsFile } from '../src/core/params.ts';
 import { scaleSpecies, SPECIES } from '../src/core/bug.ts';
+import { LEVELS, CHAPTERS, starsFor, par2, record, unlocked } from '../src/campaign/campaign.ts';
+import type { Progress } from '../src/campaign/campaign.ts';
+import { solve } from './campaign-solver.ts';
 
 const DT = 1 / 480;
 const keys = (...k: string[]): InputFrame => ({ ...EMPTY_INPUT, held: new Set(k), edges: [] });
@@ -372,6 +375,25 @@ console.log('\n   params:');
     try { importParams(f); } catch { threw++; }
   }
   check('params: import rejects bad schema, negative mass and NaN parameters', threw === 3, `${threw}/3`);
+}
+
+// ---- campaign: every level solvable, par times reachable, scoring and unlocks --------------------------------------
+console.log('\n   campaign:');
+{
+  const slow: string[] = [], lost: string[] = [];
+  for (const l of LEVELS) {
+    const r = solve(l);
+    if (r.status !== 'won') lost.push(l.def.id); else if (r.world.t > l.par3) slow.push(`${l.def.id} ${r.world.t.toFixed(1)}>${l.par3}`);
+  }
+  check(`campaign: the scripted solver wins all ${LEVELS.length} levels`, lost.length === 0, lost.join(', '));
+  check('campaign: the solver earns 3 stars on every level (par3 is reachable)', slow.length === 0, slow.join(', '));
+  check('campaign: level ids are unique', new Set(LEVELS.map(l => l.def.id)).size === LEVELS.length, '');
+  const l = LEVELS[2], p: Progress = {};
+  check('campaign: stars 3 / 2 / 1 at par3, par2 and the time limit', starsFor(l, l.par3) === 3 && starsFor(l, par2(l)) === 2 && starsFor(l, l.def.timeLimit) === 1, `par3 ${l.par3} par2 ${par2(l)}`);
+  const locked = !unlocked(p, LEVELS[1].def.id) && unlocked(p, LEVELS[0].def.id) && unlocked(p, CHAPTERS[1].levels[0].def.id);
+  record(p, LEVELS[0], LEVELS[0].def.timeLimit);
+  const improved = record(p, LEVELS[0], 1) && !record(p, LEVELS[0], 2);
+  check('campaign: chapter openers unlocked, a win unlocks the next level, only improvements are recorded', locked && unlocked(p, LEVELS[1].def.id) && improved && p[LEVELS[0].def.id].stars === 3, JSON.stringify(p));
 }
 
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nALL PASS');

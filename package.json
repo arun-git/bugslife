@@ -10,7 +10,8 @@
     "test": "node --experimental-strip-types --no-warnings tests/headless.ts",
     "standalone": "node scripts/make-standalone.mjs",
     "params": "node --experimental-strip-types --no-warnings scripts/gen-params.ts",
-    "bench": "node --experimental-strip-types --no-warnings scripts/bench.ts"
+    "bench": "node --experimental-strip-types --no-warnings scripts/bench.ts",
+    "pars": "node --experimental-strip-types --no-warnings scripts/campaign-pars.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
