@@ -75,3 +75,9 @@ hover frequency and power, thrust table, silk break load) computed with the same
 `npm run bench -- params/fly.json` prints the test sheet; add `--measured m.json [--out cal.json]` to compare measurements with the predictions and write a calibrated file.
 The full procedure is in `docs/phase2-bench-protocol.md`. `src/core/params.ts` is pure TypeScript, so a Phase 2 control script can import it unchanged.
 
+
+## 3D Kitchen Flight: art credits
+
+The 3D beta (`/3d/`) lights the kitchen with a real interior HDRI and uses scanned PBR textures for the floor, tiles,
+wood and walls. All of them are **CC0 (public domain) from [Poly Haven](https://polyhaven.com)**; authors and sources
+are listed in [`public/3d/CREDITS.md`](public/3d/CREDITS.md). Before/after screenshots: [`docs/3d-look/`](docs/3d-look/).
