@@ -7,6 +7,7 @@ import type { FlyInput } from '../core3d/fly.ts';
 import type { Shape, Surface } from '../core3d/room.ts';
 import { raycast, groundBelow } from '../core3d/room.ts';
 import { v3, sub3, len3, norm3, add3, mul3 } from '../core3d/v3.ts';
+import { setupLook, materialFor, worldUVs, setMaxAnisotropy } from './look.ts';
 import type { V3 } from '../core3d/v3.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -15,56 +16,28 @@ const canvas = $('c') as HTMLCanvasElement;
 // ---------------------------------------------------------------- renderer + scene
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+setMaxAnisotropy(renderer.capabilities.getMaxAnisotropy());
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x20252c);
 const camera = new THREE.PerspectiveCamera(70, 1, 1e-4, 30);
-scene.add(new THREE.HemisphereLight(0xfff6e8, 0x6b5a45, 1.4));
-const sun = new THREE.DirectionalLight(0xfff1d6, 1.6); sun.position.set(6, 4, 2.5); scene.add(sun);
-const bulbLight = new THREE.PointLight(0xffe2a8, 2.5, 4, 1.5); bulbLight.position.set(2.1, 1.66, 2.25); scene.add(bulbLight);
-
-/** Speckle texture so surfaces show motion at bug scale (a flat colour gives no sense of speed at 3 cm from the camera). */
-function speckle(color: number, tilePx = 0, size = 512): THREE.CanvasTexture {
-  const c = document.createElement('canvas'); c.width = c.height = size;
-  const g = c.getContext('2d')!;
-  const base = new THREE.Color(color);
-  g.fillStyle = `#${base.getHexString()}`; g.fillRect(0, 0, size, size);
-  let seed = color % 9973 + 1; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 9000; i++) {
-    const k = 0.82 + rnd() * 0.36, col = base.clone().multiplyScalar(k);
-    g.fillStyle = `#${col.getHexString()}`; const r = 0.6 + rnd() * 2.2;
-    g.fillRect(rnd() * size, rnd() * size, r, r);
-  }
-  if (tilePx) { g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 3; for (let x = 0; x <= size; x += tilePx) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, size); g.stroke(); g.beginPath(); g.moveTo(0, x); g.lineTo(size, x); g.stroke(); } }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
-}
-const ROUGH: Record<Surface, number> = { wood: 0.7, tile: 0.45, ceramic: 0.3, glass: 0.1, paint: 0.8, metal: 0.35, fabric: 0.9, plant: 0.8 };
+setupLook(renderer, scene);   // HDRI light, sun + shadows, tone mapping (see look.ts)
 
 function buildShapes(shapes: Shape[]) {
   for (const s of shapes) {
     if (s.hidden) continue;
-    let geo: THREE.BufferGeometry, sx: number, sz: number;
+    let geo: THREE.BufferGeometry;
     const mesh = new THREE.Mesh();
     if (s.kind === 'box') {
-      sx = s.max.x - s.min.x; const sy = s.max.y - s.min.y; sz = s.max.z - s.min.z;
-      geo = new THREE.BoxGeometry(sx, sy, sz);
+      geo = new THREE.BoxGeometry(s.max.x - s.min.x, s.max.y - s.min.y, s.max.z - s.min.z);
       mesh.position.set((s.min.x + s.max.x) / 2, (s.min.y + s.max.y) / 2, (s.min.z + s.max.z) / 2);
     } else {
-      sx = sz = 2 * s.r;
-      geo = new THREE.CylinderGeometry(s.r, s.r, s.y1 - s.y0, Math.max(16, Math.min(64, Math.round(s.r * 400))));
+      geo = new THREE.CylinderGeometry(s.r, s.r, s.y1 - s.y0, Math.max(24, Math.min(96, Math.round(s.r * 600))));
       mesh.position.set(s.x, (s.y0 + s.y1) / 2, s.z);
     }
-    const tile = s.name === 'floor' ? 0.3 : s.name === 'splashback' ? 0.1 : 0;
-    const texSpan = tile ? tile * 4 : 0.25;                          // metres covered by one texture
-    const map = speckle(s.color, tile ? 128 : 0);
-    map.repeat.set(Math.max(1, sx / texSpan), Math.max(1, (s.kind === 'box' ? Math.max(sz, s.max.y - s.min.y) : sz) / texSpan));
-    const mat = new THREE.MeshStandardMaterial({ map, roughness: ROUGH[s.surface], metalness: s.surface === 'metal' ? 0.3 : 0 });
-    if (s.emissive) { mat.emissive = new THREE.Color(s.emissive); mat.emissiveIntensity = 0.9; }
-    if (s.surface === 'glass' && s.name === 'vase') { mat.transparent = true; mat.opacity = 0.75; }
+    const { mat, look, castShadow } = materialFor(s);
+    worldUVs(geo, mesh.position, look, s);
     mesh.geometry = geo; mesh.material = mat;
+    mesh.castShadow = castShadow; mesh.receiveShadow = true;
     scene.add(mesh);
   }
 }
@@ -231,7 +204,13 @@ function hud(now: number) {
 
 // ---------------------------------------------------------------- camera
 const tmpV = new THREE.Vector3();
+// ?view=x,y,z,tx,ty,tz pins the camera (metres) for screenshots of the room; it never touches the simulation.
+const VIEW = new URLSearchParams(location.search).get('view')?.split(',').map(Number);
 function updateCamera(pos: V3) {
+  if (VIEW?.length === 6 && VIEW.every(Number.isFinite)) {
+    camera.position.set(VIEW[0], VIEW[1], VIEW[2]); camera.near = 2e-3; camera.updateProjectionMatrix();
+    camera.lookAt(VIEW[3], VIEW[4], VIEW[5]); return;
+  }
   const L = game.fly.L;
   const dir = v3(Math.cos(pitch) * Math.cos(yaw), -Math.sin(pitch), Math.cos(pitch) * Math.sin(yaw));   // camera look direction
   let d = camDist * L;
